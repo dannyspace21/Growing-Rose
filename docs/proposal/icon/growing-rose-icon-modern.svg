@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Growing Rose icon: clean, modern, feminine single-bloom rose with stem and leaves (light variant) -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FDF6F4"/>
+      <stop offset="1" stop-color="#F4E1DD"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <!-- stem -->
+  <path d="M512 590 C518 690 506 790 520 900" stroke="#5E8C6A" stroke-width="26" fill="none" stroke-linecap="round"/>
+  <!-- leaves -->
+  <path d="M516 770 C450 740 380 700 330 640 C410 630 480 664 516 770 Z" fill="#7FA886"/>
+  <path d="M520 830 C580 800 650 760 700 700 C620 694 556 728 520 830 Z" fill="#5E8C6A"/>
+  <!-- sepals -->
+  <path d="M512 596 C470 612 436 634 414 668 C462 660 500 640 512 606 Z" fill="#5E8C6A"/>
+  <path d="M512 596 C554 612 588 634 610 668 C562 660 524 640 512 606 Z" fill="#5E8C6A"/>
+  <!-- outer wings (cupped lower petals) -->
+  <path d="M300 404 C300 486 380 562 512 604 C420 540 364 496 344 430 Z" fill="#9E2A47"/>
+  <path d="M724 404 C724 486 644 562 512 604 C604 540 660 496 680 430 Z" fill="#9E2A47"/>
+  <!-- bloom silhouette -->
+  <path d="M512 600 C400 600 300 520 300 404 C300 316 376 262 440 268 C470 238 554 238 584 268 C648 262 724 316 724 404 C724 520 624 600 512 600 Z" fill="#C8405F"/>
+  <!-- inner cup -->
+  <path d="M398 392 C398 330 462 306 512 334 C562 306 626 330 626 392 C626 460 574 500 512 500 C450 500 398 460 398 392 Z" fill="#B0344F"/>
+  <!-- highlight on upper petal rim -->
+  <path d="M350 350 C372 300 420 282 462 286" stroke="#EE9AAA" stroke-width="14" fill="none" stroke-linecap="round" opacity="0.9"/>
+  <!-- centre swirl -->
+  <path d="M512 410 C536 392 568 404 566 432 C564 462 528 470 508 452 C488 434 496 402 524 392" stroke="#7E1E38" stroke-width="16" fill="none" stroke-linecap="round"/>
+</svg>
