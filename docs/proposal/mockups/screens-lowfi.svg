@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1000" width="1500" height="1000" font-family="Helvetica, Arial, sans-serif">
+  <!-- Low-fidelity wireframes: Growing Rose. Not final visual design. -->
+  <rect width="1500" height="1000" fill="#FFFFFF"/>
+  <text x="40" y="50" font-size="26" font-weight="bold" fill="#333">Growing Rose — low-fidelity screen map (proposal, for review)</text>
+  <text x="40" y="78" font-size="14" fill="#666">Grey boxes = placeholders. Estimates are always labeled "Estimate". No real data is shown.</text>
+
+  <!-- Screen helper: phone frame 300x600 -->
+  <!-- 1. Today -->
+  <g transform="translate(40,110)">
+    <rect width="300" height="600" rx="28" fill="#FAF6F5" stroke="#999" stroke-width="2"/>
+    <text x="150" y="40" font-size="14" text-anchor="middle" font-weight="bold">Today</text>
+    <rect x="20" y="60" width="260" height="120" rx="14" fill="#F2DDD9"/>
+    <text x="36" y="90" font-size="13">Cycle day 12</text>
+    <text x="36" y="115" font-size="12" fill="#555">Last period: 14 Nov (5 days)</text>
+    <text x="36" y="140" font-size="12" fill="#555">Next period: est. 10–14 Dec</text>
+    <rect x="20" y="195" width="260" height="90" rx="14" fill="#EEE"/>
+    <text x="36" y="222" font-size="12">Fertile window (estimate)</text>
+    <text x="36" y="244" font-size="11" fill="#555">Based on 4 logged cycles.</text>
+    <text x="36" y="266" font-size="11" fill="#555">Calendar method only. Read more</text>
+    <rect x="20" y="300" width="260" height="44" rx="22" fill="#C97B84"/>
+    <text x="150" y="328" font-size="14" fill="#fff" text-anchor="middle">Log today</text>
+    <rect x="20" y="360" width="260" height="60" rx="10" fill="#EEE"/>
+    <text x="36" y="386" font-size="12">Insight: not enough data yet</text>
+    <text x="36" y="405" font-size="11" fill="#555">Need 3 complete cycles for a range.</text>
+    <rect x="0" y="540" width="300" height="60" rx="0" fill="#FFF" stroke="#DDD"/>
+    <text x="50" y="576" font-size="11" text-anchor="middle">Today</text>
+    <text x="120" y="576" font-size="11" text-anchor="middle">Calendar</text>
+    <text x="190" y="576" font-size="11" text-anchor="middle">Insights</text>
+    <text x="250" y="576" font-size="11" text-anchor="middle">Settings</text>
+  </g>
+
+  <!-- 2. Calendar -->
+  <g transform="translate(380,110)">
+    <rect width="300" height="600" rx="28" fill="#FAF6F5" stroke="#999" stroke-width="2"/>
+    <text x="150" y="40" font-size="14" text-anchor="middle" font-weight="bold">Calendar</text>
+    <text x="150" y="70" font-size="12" text-anchor="middle">December 2026</text>
+    <!-- grid 7x5 -->
+    <g font-size="11" text-anchor="middle">
+      <rect x="20" y="90" width="36" height="32" fill="#C97B84" rx="16"/><text x="38" y="111" fill="#fff">1</text>
+      <rect x="58" y="90" width="36" height="32" fill="#C97B84" rx="16"/><text x="76" y="111" fill="#fff">2</text>
+      <rect x="96" y="90" width="36" height="32" fill="#C97B84" rx="16"/><text x="114" y="111" fill="#fff">3</text>
+      <rect x="134" y="90" width="36" height="32" fill="#E8C4C8" rx="16"/><text x="152" y="111">4</text>
+      <rect x="172" y="90" width="36" height="32" fill="#F5F5F5" stroke="#CCC" stroke-dasharray="3 3" rx="16"/><text x="190" y="111">5</text>
+      <text x="38" y="140">…</text>
+      <rect x="20" y="150" width="36" height="32" fill="#F5F5F5" stroke="#CCC" stroke-dasharray="3 3" rx="16"/><text x="38" y="171">10</text>
+      <rect x="58" y="150" width="36" height="32" fill="#F5F5F5" stroke="#CCC" stroke-dasharray="3 3" rx="16"/><text x="76" y="171">11</text>
+      <rect x="96" y="150" width="36" height="32" fill="#E8C4C8" rx="16"/><text x="114" y="171">12</text>
+      <rect x="134" y="150" width="36" height="32" fill="#C9D9E8" rx="16"/><text x="152" y="171">13</text>
+      <rect x="172" y="150" width="36" height="32" fill="#8E4A56" rx="16"/><text x="190" y="171" fill="#fff">14</text>
+    </g>
+    <text x="20" y="215" font-size="11" fill="#555">Solid = logged period · Dashed = predicted period</text>
+    <text x="20" y="232" font-size="11" fill="#555">Pink = estimated fertile window · Ring = estimated ovulation</text>
+    <text x="20" y="249" font-size="11" fill="#555">Symbols and colors also differ by shape, not color only.</text>
+    <rect x="20" y="275" width="260" height="110" rx="12" fill="#EEE"/>
+    <text x="36" y="300" font-size="12" font-weight="bold">Dec 13 · Estimate</text>
+    <text x="36" y="320" font-size="11" fill="#555">Method: calendar, from 4 cycles.</text>
+    <text x="36" y="338" font-size="11" fill="#555">Not confirmed. See limits.</text>
+    <rect x="20" y="400" width="260" height="36" rx="18" fill="#C97B84"/>
+    <text x="150" y="423" font-size="13" fill="#fff" text-anchor="middle">Add / edit period</text>
+  </g>
+
+  <!-- 3. Day log -->
+  <g transform="translate(720,110)">
+    <rect width="300" height="600" rx="28" fill="#FAF6F5" stroke="#999" stroke-width="2"/>
+    <text x="150" y="40" font-size="14" text-anchor="middle" font-weight="bold">Log: 12 Dec</text>
+    <text x="20" y="80" font-size="12" font-weight="bold">Flow</text>
+    <rect x="20" y="88" width="250" height="30" rx="15" fill="#EEE"/>
+    <text x="145" y="108" font-size="11" text-anchor="middle">None · Spotting · Light · Medium · Heavy</text>
+    <text x="20" y="150" font-size="12" font-weight="bold">Symptoms (optional, customizable)</text>
+    <rect x="20" y="158" width="250" height="60" rx="8" fill="#EEE"/>
+    <text x="30" y="180" font-size="11">Cramps · Breast tenderness · Headache</text>
+    <text x="30" y="200" font-size="11">[ + add symptom ]</text>
+    <text x="20" y="240" font-size="12" font-weight="bold">Cervical fluid (optional)</text>
+    <rect x="20" y="248" width="250" height="34" rx="8" fill="#EEE"/>
+    <text x="30" y="270" font-size="11">Dry · Sticky · Creamy · Watery · Egg-white</text>
+    <text x="20" y="308" font-size="12" font-weight="bold">Basal temperature (optional)</text>
+    <rect x="20" y="316" width="250" height="34" rx="8" fill="#EEE"/>
+    <text x="30" y="338" font-size="11">[ 36.45 °C ]  time · context</text>
+    <text x="20" y="376" font-size="12" font-weight="bold">Tests (optional)</text>
+    <rect x="20" y="384" width="250" height="34" rx="8" fill="#EEE"/>
+    <text x="30" y="406" font-size="11">Ovulation test · Pregnancy test</text>
+    <text x="20" y="444" font-size="12" font-weight="bold">Private (optional, hidden by default)</text>
+    <rect x="20" y="452" width="250" height="34" rx="8" fill="#EEE"/>
+    <text x="30" y="474" font-size="11">Intimacy · Medication · Weight</text>
+    <rect x="20" y="520" width="260" height="40" rx="20" fill="#C97B84"/>
+    <text x="150" y="545" font-size="13" fill="#fff" text-anchor="middle">Save</text>
+  </g>
+
+  <!-- 4. Insights (BBT chart) -->
+  <g transform="translate(1060,110)">
+    <rect width="300" height="600" rx="28" fill="#FAF6F5" stroke="#999" stroke-width="2"/>
+    <text x="150" y="40" font-size="14" text-anchor="middle" font-weight="bold">Insights</text>
+    <text x="20" y="70" font-size="12" font-weight="bold">Basal temperature (last 30 days)</text>
+    <rect x="20" y="80" width="260" height="170" fill="#FFF" stroke="#CCC"/>
+    <line x1="20" y1="170" x2="280" y2="170" stroke="#DDD" stroke-dasharray="4 4"/>
+    <circle cx="40" cy="200" r="4" fill="#8E4A56"/>
+    <circle cx="60" cy="196" r="4" fill="#8E4A56"/>
+    <circle cx="80" cy="204" r="4" fill="#8E4A56"/>
+    <circle cx="100" cy="198" r="4" fill="#8E4A56"/>
+    <circle cx="120" cy="150" r="4" fill="#8E4A56"/>
+    <circle cx="140" cy="142" r="4" fill="#8E4A56"/>
+    <circle cx="160" cy="138" r="4" fill="#8E4A56"/>
+    <rect x="200" y="130" width="80" height="120" fill="none"/>
+    <text x="20" y="278" font-size="11" fill="#555">Gap = day not logged (not drawn as a value).</text>
+    <text x="20" y="300" font-size="12" font-weight="bold">Cycle length history</text>
+    <rect x="20" y="310" width="260" height="60" rx="8" fill="#EEE"/>
+    <text x="30" y="335" font-size="11">Cycles: 28 · 31 · 26 · 30 (days)</text>
+    <text x="30" y="355" font-size="11" fill="#555">Range and average are from your data only.</text>
+    <text x="20" y="400" font-size="12" font-weight="bold">Symptom history</text>
+    <rect x="20" y="410" width="260" height="60" rx="8" fill="#EEE"/>
+    <text x="30" y="440" font-size="11">Heatmap by day × symptom (logged only)</text>
+    <rect x="20" y="520" width="260" height="40" rx="20" fill="#EEE"/>
+    <text x="150" y="545" font-size="12" text-anchor="middle">Export my data</text>
+  </g>
+
+  <!-- Notes strip -->
+  <g transform="translate(40,740)" font-size="13" fill="#333">
+    <text font-weight="bold" font-size="16">Screen inventory (proposed)</text>
+    <text x="0" y="28">1. Onboarding: privacy promise, optional categories, cycle-history import choice, no medical claim</text>
+    <text x="0" y="50">2. Today: cycle day, labeled estimates, quick log, one educational link per estimate</text>
+    <text x="0" y="72">3. Calendar: month view; period add/edit; estimate layers toggle; list view for accessibility</text>
+    <text x="0" y="94">4. Day log: sheet with optional categories; "Private" section locked behind app lock option</text>
+    <text x="0" y="116">5. Insights: BBT chart, cycle-length history, symptom heatmap; gaps shown as gaps</text>
+    <text x="0" y="138">6. Learn: educational articles, each with source citation, version and review date</text>
+    <text x="0" y="160">7. Reminders, Privacy lock, Backup/restore, Export, Delete account (Settings)</text>
+    <text x="0" y="182">8. Sign-in / account (passkey or email link), device/session management</text>
+  </g>
+</svg>
