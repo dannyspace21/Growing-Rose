@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Growing Rose icon: side-profile silhouette of a rose bloom on a stem, light variant -->
+  <rect width="1024" height="1024" rx="224" fill="#FBF3F1"/>
+  <!-- stem and leaves -->
+  <path d="M512 640 L512 890" stroke="#7A8F7A" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <path d="M512 780 C462 790 420 762 398 718 C448 722 494 748 512 780 Z" fill="#8FA58F"/>
+  <path d="M512 812 C562 822 604 794 626 750 C576 754 530 780 512 812 Z" fill="#8FA58F"/>
+  <!-- sepals under the bloom -->
+  <path d="M488 640 C452 648 412 668 382 702 C432 696 468 682 496 660 Z" fill="#7A8F7A"/>
+  <path d="M536 640 C572 648 612 668 642 702 C592 696 556 682 528 660 Z" fill="#7A8F7A"/>
+  <!-- bloom silhouette (back petals) -->
+  <path d="M480 650
+           C420 640 340 600 318 500
+           C302 436 284 384 318 330
+           C340 262 420 236 512 250
+           C604 236 684 262 706 330
+           C740 384 722 436 706 500
+           C684 600 604 640 544 650 Z"
+        fill="#B5636F"/>
+  <!-- front petals, overlapping, each with a visible edge -->
+  <path d="M330 360 C340 280 420 270 470 300 C520 330 530 420 500 470 C470 520 360 520 330 460 C312 420 320 390 330 360 Z"
+        fill="#C97B84" stroke="#9E4F5C" stroke-width="6"/>
+  <path d="M480 330 C540 280 640 300 688 360 C720 410 710 490 670 520 C620 560 540 560 500 500 C470 450 460 380 480 330 Z"
+        fill="#D48A93" stroke="#9E4F5C" stroke-width="6"/>
+  <path d="M440 300 C470 250 540 250 570 290 C560 320 520 330 490 330 C465 330 445 318 440 300 Z"
+        fill="#E0A3AA" stroke="#9E4F5C" stroke-width="5"/>
+  <!-- lower cup -->
+  <path d="M360 520 C410 600 470 620 512 620 C560 620 620 600 664 520 C620 560 560 580 512 580 C460 580 400 560 360 520 Z"
+        fill="#A8505D"/>
+  <!-- highlight -->
+  <path d="M344 400 C338 430 340 456 350 478" stroke="#E6B0B6" stroke-width="12" fill="none" stroke-linecap="round" opacity="0.85"/>
+</svg>
