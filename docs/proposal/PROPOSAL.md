@@ -3,8 +3,10 @@
 Status: **Proposal only. No application code has been written.** Per issue #1, building starts only after the product owner approves this proposal and the mockups.
 
 Companion files:
-- `mockups/screens-lowfi.svg`: low-fidelity wireframes for Today, Calendar, Day log, Insights, and the screen inventory.
-- `icon/growing-rose-icon.svg`: first-pass rose app icon (light variant). Dark and platform variants come after direction approval.
+- `mockups/screens-lowfi.svg` (and `.png`): low-fidelity wireframes for Today, Calendar, Day log, Insights, and the screen inventory. Sample values are illustrative and not real data.
+- `icon/growing-rose-icon.svg` (and `.png`): the **working app icon**, chosen by the product owner. It is a placeholder to be refined later; dark, tinted, and small-size variants follow when the final icon is settled. Other files in `icon/` are rejected explorations.
+
+Phase numbering follows the brief: 1 Discovery and approval (this document), 2 MVP, 3 Evidence-based tracking, 4 Polish and hardening.
 
 ## 1. Decisions needed from the product owner
 
@@ -14,10 +16,10 @@ These choices change the architecture, so they are not assumed here. Each has a 
 |---|---|---|---|
 | D1 | Encryption model | (a) Server-side encryption at rest with server-held keys. (b) End-to-end encryption: the server stores only ciphertext. | **(b) for the long term.** It gives the strongest privacy guarantee. It costs real complexity (key recovery, web passphrase, sharing). Ship (a) in the MVP with the encryption boundary designed so (b) can replace it. Owner must confirm. |
 | D2 | Account model | Self-hosted single-household accounts, or multi-user hosted service | Self-hosted, multi-account, with one admin. Each account is isolated. |
-| D3 | Cycle-model scope in MVP | Calendar-only, or include BBT, cervical fluid, and tests from the start | Calendar-only in the MVP (phase 2). Phase 3 adds the other signals, as the brief specifies. |
-| D4 | Supported populations at launch | Regular adult cycles only, or also postpartum, hormonal contraception, perimenopause | Launch with adult cycles only. Postpartum, hormonal contraception, and perimenopause need their own evidence and review, and are not claimed until then. |
+| D3 | Cycle-model scope in MVP | Calendar-only, or include BBT, cervical fluid, and tests from the start | Calendar-only estimates in the MVP (phase 2). Phase 3 adds the other signals, as the brief specifies. |
+| D4 | Supported populations at launch | Adult cycles only, or also postpartum/breastfeeding, hormonal contraception, perimenopause | Launch with adult cycles only. The others need their own evidence and review. Until then, if a user says one of these applies (an optional onboarding and settings question), the app still records their logs but shows no predictions, and explains why. |
 | D5 | Clinical reviewer | Who reviews content and algorithms | Name a qualified reproductive-health clinician (for example, an OB-GYN). Their review is required before any release (see §6). |
-| D6 | Brand name and icon | Name is fixed by the brief. Icon direction to approve. | Approve the rose direction in `icon/`. |
+| D6 | Brand name and icon | Name is fixed by the brief. | **Decided:** `icon/growing-rose-icon.svg` is the working icon; a final icon is a later design task. |
 
 ## 2. Recommended architecture and stack
 
@@ -47,18 +49,18 @@ Principle: one domain model, one cycle-estimation library, two clients, one back
 - **TypeScript + Fastify** for the API. Shares types with the web client. Mature, small container footprint, good for a home NAS.
 - **Rejected:** Vapor (Swift). It would unify languages, but the ecosystem for self-hosted Docker deployment is thinner, and it adds risk to the web path.
 - **Database: SQLite (WAL mode) in MVP, behind a repository layer.** One file, simple backups, no extra container. Trade-off: limited write concurrency, which is acceptable for a household-scale self-hosted service. PostgreSQL is the documented upgrade path if the service ever serves many accounts. The migration plan is in §3.
-- **ORM and migrations:** Drizzle ORM with versioned SQL migrations. Migrations run at container start, and each is tested against a copy of a real backup.
+- **ORM and migrations:** Drizzle ORM with versioned SQL migrations. Migrations run at container start, and each is tested against fixture databases at every past schema version. Real user data is never used in tests.
 
 ### 2.3 Cycle-estimation library
 
-- Written **once** as a pure, dependency-free module, with a published set of JSON test vectors.
-- The TypeScript version runs on the backend and web. The Swift version is a port for iOS.
-- **Parity rule:** both implementations must pass the same golden test vectors in CI. Any algorithm change updates the vectors first.
-- Reason: the brief requires the estimates to be identical across clients. Shared vectors are the cheapest reliable way to enforce that without a shared runtime.
+- **One specification, two implementations.** The method is written down once (in the evidence register, with its sources) and implemented as a pure, dependency-free module in TypeScript (backend and web) and in Swift (iOS).
+- **Parity rule:** both implementations must pass the same golden JSON test vectors in CI. Any algorithm change updates the specification and the vectors first.
+- Reason: users see the same account on both clients, so the two must never show different estimates for the same data. Shared vectors enforce this without a shared runtime. The alternative, computing estimates only on the server, would break offline use.
 
 ### 2.4 Authentication
 
-- Passkeys (WebAuthn) as the primary method, with an email one-time link as fallback. No passwords in the MVP. Reason: fewer credentials to leak. Trade-off: recovery needs a planned path (recovery codes, shown once, that the user stores themselves).
+- Passkeys (WebAuthn) as the primary method. No passwords in the MVP. Reason: fewer credentials to leak. Recovery uses one-time recovery codes, shown once, that the user stores themselves. An email one-time link is an optional fallback, available only if the admin configures an SMTP server.
+- **Self-hosting constraints:** passkeys need HTTPS on a stable domain name. The App Store iOS build cannot list every self-hosted domain in its entitlements, so the iOS app signs in through the server's own web sign-in page (`ASWebAuthenticationSession`) and receives a session token. This works with any domain the user enters.
 - Short-lived access tokens, rotating refresh tokens stored as hashes, and a device/session list the user can revoke.
 - Optional app lock (Face ID / device passcode) on iOS, and a PIN or passkey gate on web.
 
@@ -74,7 +76,19 @@ Principle: one domain model, one cycle-estimation library, two clients, one back
 - `docker-compose.yml` with two services: `api` (Node, serves the built web app and the API) and optional `reverse-proxy` (Caddy, automatic TLS). A single named volume holds the SQLite file and encrypted backups.
 - Images run as non-root, with read-only root filesystems where possible. Versions pinned.
 - Health check endpoint. Backups are encrypted with a key kept outside the container.
+- **TLS on a home NAS:** two supported setups, documented with step-by-step guides.
+  - Public domain: Caddy obtains certificates automatically (HTTP or DNS challenge).
+  - LAN or VPN only: a local certificate authority, which each device, including the iPhone, must be set to trust.
+  Plain HTTP is not supported, because passkeys and secure cookies require HTTPS.
 - **Not covered by Docker:** the iOS binary. Section 5 covers signing, TestFlight, and App Store distribution.
+
+### 2.7 Key management
+
+- **Server data key:** supplied to the container as a Docker secret (a file outside the data volume). It encrypts the sensitive columns at rest. A copy of the volume without the secret is unreadable.
+- **Backup key:** separate from the data key, so a leaked backup and a leaked data key are separate failures. Users are told plainly that losing the backup key means backups cannot be restored.
+- **Rotation:** both keys can be rotated with a documented command that re-encrypts data in place.
+- **iOS device:** local database protected with iOS Data Protection (complete protection), and tokens in the Keychain.
+- **Web browser:** under D1(a), the browser's local copy is not encrypted by the app. Users can choose "do not keep data on this device" for shared computers, which keeps the local copy in memory only. Under D1(b), the local copy is encrypted with the user's key.
 
 ## 3. Data model and migration
 
@@ -95,6 +109,7 @@ Key rules:
 - Algorithm output is never stored as user data. It is recomputed from user records and labeled with its method version.
 - Date handling: store local calendar dates (not timestamps) for cycle events, plus the time zone at the time of entry. This prevents days shifting when travelling.
 - Export format: versioned JSON (and CSV for period days), documented in the repo.
+- **Account deletion:** removes the account's data from the live database immediately and revokes all sessions. Encrypted backups that still contain it expire on the backup retention schedule (default proposed: 30 days, admin-configurable). The deletion screen states this. The admin can also purge backups early.
 
 Migration strategy:
 1. Every schema change is a numbered, forward-only migration with a matching down-plan.
@@ -158,11 +173,11 @@ The register will live at `docs/evidence/register.md`. Each entry has: claim ID,
 
 Parameters below are **proposed starting points that need clinical review**. They are not established medical facts, and the app must not present them as such.
 
-- **Period prediction:** requires at least 3 complete cycles. Predicted range is derived from the user's own last 6 cycles (earliest to latest length). If the spread is wide, the app shows a wider range or abstains.
-- **Ovulation and fertile window:** the method is based on the user's own cycle history. The app shows the method, that it is a calendar-based estimate, and that cycle timing varies. It never states a fixed day 14.
+- **Period prediction:** requires at least 3 complete cycles. The predicted range runs from the shortest to the longest of the user's own last 6 cycle lengths (or all of them if fewer than 6). If the spread is wide, the app shows a wider range or abstains.
+- **Ovulation and fertile window:** calendar methods typically count back from the predicted next period using an assumption about the length of the luteal phase (the time from ovulation to the next period). This proposal does **not** fix that assumption, or the length of the fertile window. Both must come from the evidence register with sources, and be approved by the clinical reviewer, before they are implemented. The app always shows the method, that it is a calendar-based estimate, and that cycle timing varies. It never states a fixed day 14.
 - **Abstention:** the app shows "not enough history" below the threshold, and when cycle lengths vary beyond a clinically reviewed limit, or when cycles are irregular.
 - **Confirmation:** calendar estimates are never labeled as confirmation of ovulation. Future phases explain that BBT, cervical-fluid, and test observations are different kinds of evidence, each with its own limits.
-- **Excluded in MVP:** any prediction for postpartum, hormonal-contraception, or perimenopause users (D4).
+- **Excluded in MVP:** any prediction for users who say they are postpartum or breastfeeding, using hormonal contraception, or in perimenopause (D4). These users can still log; the app explains why no estimate is shown.
 
 ### 6.4 Prohibited content (enforced in content review and in tests)
 
@@ -183,7 +198,7 @@ Assets: all reproductive-health records, account credentials, sessions, backups,
 | Threat | Example | Mitigation |
 |---|---|---|
 | Data leak from server | Database copied from NAS | At-rest encryption; keys kept separate from the data volume; D1(b) planned. |
-| Data leak through backups | Backup file exposed | Backups encrypted; key outside container; retention policy documented. |
+| Data leak through backups | Backup file exposed | Backups encrypted with a separate key (§2.7); retention schedule documented and shown at account deletion. |
 | Account takeover | Stolen session, phished login | Passkeys, short sessions, device list, revoke. |
 | Cross-account access | Bug in a query | Account ID enforced in every repository method; automated tests try cross-account reads. |
 | Leak via notifications | Lock-screen shows "period starts" | Generic notification text by default; detailed text is opt-in. |
@@ -202,18 +217,19 @@ Security tests (MVP): cross-account access tests, auth and session-revocation te
 
 | Phase | Scope | Exit criteria |
 |---|---|---|
-| 0. Discovery and approval (this document) | Architecture, data model, evidence register plan, threat model, mockups | Product owner approves D1–D6, icon direction, and the phase plan. |
-| 1. MVP | Accounts, local and server data model, Today, Calendar, period logging, cycle history, responsive web, iOS client, Docker deployment, backup, export, delete | Acceptance criteria for these items pass; calculation tests in CI; clinical review of MVP content started. |
-| 2. Evidence-based tracking | Optional symptoms, cervical fluid, BBT, ovulation tests, qualified estimates, charts | Each new signal has register entries and review sign-off. |
-| 3. Polish and hardening | Reminders, accessibility audit, localization readiness, security review, restore testing, clinical review of all content | Review documented; security tests pass; restore test passes from backup. |
+| 1. Discovery and approval (this document) | Architecture, data model, evidence register plan, threat model, mockups | Product owner approves D1–D5 and the phase plan (D6 decided). |
+| 2. MVP | Accounts, local and server data model, Today, Calendar, period logging, cycle history, responsive web, iOS client, Docker deployment, backup, export, delete | Acceptance criteria for these items pass; calculation tests in CI; clinical review of MVP content started. |
+| 3. Evidence-based tracking | Optional symptoms, cervical fluid, BBT, ovulation tests, qualified estimates, charts | Each new signal has register entries and review sign-off. |
+| 4. Polish and hardening | Reminders, accessibility audit, localization readiness, security review, restore testing, clinical review of all content | Review documented; security tests pass; restore test passes from backup. |
 
 ## 9. Testing strategy
 
-- **Calculation unit tests:** shared golden JSON vectors covering regular, short, long, irregular, and changing cycles; missing logs; abstention thresholds; and date edge cases (month and year boundaries, daylight-saving shifts, time-zone travel).
+- **Calculation unit tests:** shared golden JSON vectors covering regular, short, long, irregular, and changing cycles; missing logs; abstention thresholds; unsupported contexts (postpartum or breastfeeding, hormonal contraception, perimenopause) producing no estimate; and date edge cases (month and year boundaries, daylight-saving shifts, time-zone travel).
 - **Scenario tests:** whole-history scenarios with expected outputs reviewed by the clinical reviewer. Test data is synthetic and labeled as such. No fabricated "real" histories.
 - **Data integrity:** migration tests from every past schema version; export and import round-trips.
 - **Sync:** two-client simulation with offline edits, conflicts, duplicate delivery, and deletion.
 - **Security:** see §7.
+- **Content checks:** an automated scan of all user-facing text for prohibited wording from §6.4 (for example "safe day"), alongside the human clinical review.
 - **UI:** snapshot and interaction tests for web; XCUITest for the iOS critical paths; accessibility checks.
 - **Deployment:** Docker build, startup migration, health check, and backup-and-restore smoke test in CI.
 
@@ -223,14 +239,15 @@ Security tests (MVP): cross-account access tests, auth and session-revocation te
 - Not a contraceptive, and not a diagnosis tool.
 - Cannot protect data from a person who has access to an unlocked device.
 - Backups depend on the user's NAS and key handling.
-- iOS distribution depends on Apple review and program membership.
+- iOS distribution depends on Apple review and program membership. App Review will need access to a demo server.
+- Self-hosting needs a domain name or a trusted local certificate (§2.6).
 - Clinical content is pending review until §6.5 is complete.
 
 ## 11. What happens next
 
-1. Product owner reviews this proposal, the mockups, and the icon direction.
-2. Product owner answers D1–D6 (§1).
+1. Product owner reviews this proposal and the mockups.
+2. Product owner answers D1–D5 (§1). D6 (icon) is decided.
 3. Clinical reviewer is engaged for the evidence register and the estimation parameters.
-4. On approval, Phase 1 begins with the shared test vectors and the evidence register before any UI work.
+4. On approval, phase 2 (MVP) begins with the shared test vectors and the evidence register before any UI work.
 
 No build, deployment, or App Store action is taken until these steps are complete.
