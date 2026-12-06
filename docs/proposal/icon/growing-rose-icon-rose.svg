@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Growing Rose icon: stylized single rose, side-front view (light variant). Original drawing. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FDF7F5"/>
+      <stop offset="1" stop-color="#F5E3DF"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+
+  <!-- stem -->
+  <path d="M512 560 C516 660 504 770 516 905" stroke="#4E7D5B" stroke-width="22" fill="none" stroke-linecap="round"/>
+
+  <!-- leaves -->
+  <path d="M510 720 C470 650 400 620 320 626 C350 700 430 740 510 720 Z" fill="#6E9C78"/>
+  <path d="M506 716 C450 680 390 654 340 640" stroke="#A9C9AE" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M516 800 C556 730 626 700 706 706 C676 780 596 820 516 800 Z" fill="#4E7D5B"/>
+  <path d="M520 796 C576 760 636 734 686 720" stroke="#86AE8F" stroke-width="6" fill="none" stroke-linecap="round"/>
+
+  <!-- sepals -->
+  <path d="M500 556 C470 580 430 596 392 598 C424 572 462 556 500 548 Z" fill="#4E7D5B"/>
+  <path d="M524 556 C554 580 594 596 632 598 C600 572 562 556 524 548 Z" fill="#4E7D5B"/>
+  <path d="M512 560 C506 590 504 614 508 636 C522 612 524 586 520 560 Z" fill="#5E8C6A"/>
+
+  <!-- back petals: rim visible above the bloom -->
+  <path d="M352 322 C362 250 440 214 496 226 C512 214 530 210 548 216 C620 222 668 262 676 320 C604 290 424 290 352 322 Z" fill="#7E1D3A"/>
+
+  <!-- dark interior behind the petals: fills gaps and gives depth -->
+  <path d="M356 318 C420 292 604 292 670 316 C684 350 690 384 690 420 C680 508 604 566 512 570 C420 566 344 508 334 420 C336 380 344 346 356 318 Z" fill="#8C2340"/>
+
+  <!-- rolled bud at the centre -->
+  <path d="M446 304 C448 252 494 230 530 234 C572 238 592 272 580 308 C564 346 466 348 446 304 Z" fill="#A3284A"/>
+  <path d="M482 286 C490 260 536 254 550 278 C560 298 536 314 512 304" stroke="#6E1530" stroke-width="12" fill="none" stroke-linecap="round"/>
+
+  <!-- inner petals wrapping the bud -->
+  <path d="M392 338 C390 286 430 258 474 262 C462 290 468 326 500 352 C466 368 412 364 392 338 Z" fill="#BE3456"/>
+  <path d="M632 334 C636 282 598 252 554 258 C570 290 562 328 526 352 C560 368 612 362 632 334 Z" fill="#B02F4F"/>
+
+  <!-- outer left petal, tip curling outward -->
+  <path d="M512 566 C420 562 344 508 334 420 C330 378 318 340 296 304 C342 300 388 320 410 356 C432 392 440 440 474 470 C490 500 502 536 512 566 Z" fill="#C63A5C"/>
+  <path d="M300 308 C340 306 380 324 402 354" stroke="#F29AAE" stroke-width="10" fill="none" stroke-linecap="round" opacity="0.9"/>
+
+  <!-- outer right petal, tip curling outward -->
+  <path d="M512 566 C604 562 680 508 690 420 C694 378 706 340 728 304 C682 300 636 320 614 356 C592 392 584 440 550 470 C534 500 522 536 512 566 Z" fill="#B53252"/>
+
+  <!-- front petal forming the cup, rolled edge at upper right -->
+  <path d="M374 430 C414 382 516 370 598 388 C630 394 654 404 668 394 C670 486 604 566 512 570 C428 566 366 510 374 430 Z" fill="#D94A6A"/>
+  <path d="M384 424 C428 388 516 380 594 394 C624 400 648 408 664 398" stroke="#F6B3C1" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <!-- soft fold on front petal -->
+  <path d="M470 440 C460 486 470 528 498 556" stroke="#C03D5E" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.8"/>
+</svg>
