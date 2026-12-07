@@ -29,6 +29,7 @@ export async function harness(overrides: Partial<Config> = {}): Promise<Harness>
     rpName: "Growing Rose",
     requireLogin: true,
     keyDir: dir,
+    updatesDir: path.join(dir, "updates"),
     port: 0,
     host: "127.0.0.1",
     dataDir: dir,

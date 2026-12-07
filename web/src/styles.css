@@ -603,3 +603,12 @@ details p {
   width: 100%;
   margin-inline: auto;
 }
+
+pre.code {
+  background: var(--blush);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin: 0;
+  overflow-x: auto;
+  font-size: 0.9rem;
+}

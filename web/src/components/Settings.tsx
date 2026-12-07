@@ -4,6 +4,7 @@ import { addPasskey, api, describeError, type AuthState } from "../api";
 import type { Settings as Prefs, Store, TrackingKey } from "../data";
 import { withYear } from "../format";
 import { TRACKING } from "../vocab";
+import { Updates } from "./Updates";
 
 const CONTEXTS: { value: UserContext; label: string }[] = [
   { value: "none", label: "None of these" },
@@ -198,7 +199,8 @@ export function Settings({
         )}
         <p className="muted">
           Your data stays on the server you run it on. Growing Rose sends nothing to anyone else: no analytics, no
-          adverts, no outside services.
+          adverts, no outside services. The only time your server contacts anyone is when you press "Check for
+          updates", and then it only asks GitHub whether a newer version exists.
         </p>
       </div>
 
@@ -347,6 +349,8 @@ export function Settings({
       </div>
       </>
       )}
+
+      <Updates isAdmin={account.isAdmin} />
 
       <div className="card stack">
         <h2>Your data</h2>

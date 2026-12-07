@@ -8,6 +8,7 @@ import { AuthStore, registerAuthRoutes, requireSession, SESSION_COOKIE } from ".
 import type { Config } from "./config.ts";
 import { schemaVersion, type DB } from "./db.ts";
 import { KINDS, RecordError, RecordId, RecordStore } from "./records.ts";
+import { registerUpdateRoutes } from "./update.ts";
 
 export const EXPORT_FORMAT = "growing-rose-export";
 export const EXPORT_VERSION = 1;
@@ -119,6 +120,7 @@ export async function buildApp(config: Config, db: DB, options: AppOptions = {})
   app.get("/healthz", async () => ({ ok: true }));
 
   registerAuthRoutes(app, db, config, auth);
+  registerUpdateRoutes(app, config);
 
   // ---- health data ----
   app.get<{ Querystring: { since?: string } }>("/api/records", async (req, reply) => {
