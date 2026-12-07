@@ -5,7 +5,7 @@ import { createBackup, listBackups, pruneBackups, restoreBackup } from "./backup
 import { loadConfig } from "./config.ts";
 import { migrate, openDatabase } from "./db.ts";
 
-const usage = `Growing Rose admin commands
+const usage = `Red Mist admin commands
 
   show-keys                   Print the encryption keys in use (store a copy somewhere safe)
   gen-key                     Print a new random 32-byte key (base64) for DATA_KEY or BACKUP_KEY

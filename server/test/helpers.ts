@@ -26,7 +26,7 @@ export async function harness(overrides: Partial<Config> = {}): Promise<Harness>
   const config: Config = {
     publicOrigin: ORIGIN,
     rpId: new URL(ORIGIN).hostname,
-    rpName: "Growing Rose",
+    rpName: "Red Mist",
     requireLogin: true,
     keyDir: dir,
     updatesDir: path.join(dir, "updates"),

@@ -2,7 +2,7 @@ import { useState } from "react";
 
 export function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void }) {
   const [saved, setSaved] = useState(false);
-  const text = `Growing Rose recovery codes\nEach code works once.\n\n${codes.join("\n")}\n`;
+  const text = `Red Mist recovery codes\nEach code works once.\n\n${codes.join("\n")}\n`;
 
   const download = () => {
     const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));

@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Growing Rose: backend API + web app in one image. Multi-arch (amd64 and arm64).
+# Red Mist: backend API + web app in one image. Multi-arch (amd64 and arm64).
 
 # ---- build and test ----
 FROM node:22.23.5-bookworm-slim AS build

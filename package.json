@@ -2,7 +2,7 @@
   "name": "growing-rose",
   "private": true,
   "version": "0.1.0",
-  "description": "Growing Rose: private period and cycle tracker (self-hosted backend and web app)",
+  "description": "Red Mist: private period and cycle tracker (self-hosted backend and web app)",
   "workspaces": [
     "packages/*",
     "server",

@@ -158,7 +158,7 @@ function BbtChart({ store, logs }: { store: Store; logs: DayLog[] }) {
       </p>
       <p className="muted">
         A temperature that stays higher for several days after it was lower can be one sign that ovulation has already
-        happened. Growing Rose does not decide this for you: readings are affected by sleep, illness, alcohol, travel and
+        happened. Red Mist does not decide this for you: readings are affected by sleep, illness, alcohol, travel and
         the time you measure. A chart cannot confirm ovulation and is not a method of contraception.
       </p>
     </div>

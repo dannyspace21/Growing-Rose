@@ -36,6 +36,11 @@ jobs:
           context: .
           platforms: linux/amd64,linux/arm64
           push: false
+      - uses: docker/build-push-action@v6
+        with:
+          context: updater
+          platforms: linux/amd64,linux/arm64
+          push: false
       - name: Compose files are valid
         run: |
           docker compose config --quiet

@@ -92,7 +92,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     requireLogin: env.REQUIRE_LOGIN === "true",
     keyDir,
     updatesDir: env.UPDATES_DIR ?? "/updates",
-    rpName: "Growing Rose",
+    rpName: "Red Mist",
     port: Number(env.PORT ?? 8080),
     host: env.HOST ?? "0.0.0.0",
     dataDir,

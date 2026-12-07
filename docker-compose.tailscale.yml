@@ -1,4 +1,4 @@
-# Growing Rose reachable only over your private Tailscale network, with real HTTPS.
+# Red Mist reachable only over your private Tailscale network, with real HTTPS.
 # Needed for sign-in with a passkey. Start with:
 #   docker compose -f docker-compose.tailscale.yml up -d --build
 # Fill in .env first (copy .env.example). Guide: docs/deploy/nas.md

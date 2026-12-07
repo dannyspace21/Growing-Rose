@@ -1,7 +1,7 @@
 # Evidence register
 
-Every medical claim, calculation and parameter in Growing Rose, with its source and review status.
-**Nothing here has been reviewed by a clinician yet.** Do not describe Growing Rose as clinically reviewed or medically validated until the "Reviewed" column shows a named reviewer and date.
+Every medical claim, calculation and parameter in Red Mist, with its source and review status.
+**Nothing here has been reviewed by a clinician yet.** Do not describe Red Mist as clinically reviewed or medically validated until the "Reviewed" column shows a named reviewer and date.
 
 Last updated: 7 Dec 2026 (sources looked up on that date).
 

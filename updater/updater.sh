@@ -1,5 +1,5 @@
 #!/bin/sh
-# Growing Rose updater.
+# Red Mist updater.
 #
 # Waits for a request from the app (a small file in /updates, written when someone presses
 # "Check for updates" or "Update now" in Settings) and does exactly two things:
@@ -65,14 +65,14 @@ do_update() {
     return
   fi
   fix_owner
-  write_status updating "Building the new version. This can take 10 minutes or more on a NAS. Growing Rose keeps running meanwhile."
+  write_status updating "Building the new version. This can take 10 minutes or more on a NAS. Red Mist keeps running meanwhile."
   if ! compose build "$SERVICE" > "$DIR/update.log" 2>&1; then
-    write_status error "The build failed, so Growing Rose is still running the old version. $(tail -n 3 "$DIR/update.log")"
+    write_status error "The build failed, so Red Mist is still running the old version. $(tail -n 3 "$DIR/update.log")"
     return
   fi
-  write_status updating "Restarting Growing Rose"
+  write_status updating "Restarting Red Mist"
   if ! compose up -d --no-deps "$SERVICE" >> "$DIR/update.log" 2>&1; then
-    write_status error "Could not restart Growing Rose. $(tail -n 3 "$DIR/update.log")"
+    write_status error "Could not restart Red Mist. $(tail -n 3 "$DIR/update.log")"
     return
   fi
   cur=$(g rev-parse --short HEAD)

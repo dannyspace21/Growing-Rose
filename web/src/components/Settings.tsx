@@ -198,7 +198,7 @@ export function Settings({
           </p>
         )}
         <p className="muted">
-          Your data stays on the server you run it on. Growing Rose sends nothing to anyone else: no analytics, no
+          Your data stays on the server you run it on. Red Mist sends nothing to anyone else: no analytics, no
           adverts, no outside services. The only time your server contacts anyone is when you press "Check for
           updates", and then it only asks GitHub whether a newer version exists.
         </p>
@@ -207,7 +207,7 @@ export function Settings({
       <div className="card stack">
         <h2>Does any of these apply to you?</h2>
         <p className="muted">
-          Optional. Growing Rose does not make period estimates in these situations yet, because its method has not been
+          Optional. Red Mist does not make period estimates in these situations yet, because its method has not been
           reviewed for them. Your logs are kept either way.
         </p>
         <fieldset>

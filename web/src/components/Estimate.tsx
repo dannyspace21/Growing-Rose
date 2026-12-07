@@ -56,7 +56,7 @@ export function NextPeriod({
   }
   return (
     <p>
-      <strong>No estimate.</strong> You told us about {CONTEXT_TEXT[contextLabel] ?? "a situation"}. Growing Rose does not
+      <strong>No estimate.</strong> You told us about {CONTEXT_TEXT[contextLabel] ?? "a situation"}. Red Mist does not
       make estimates for this yet, because its method has not been reviewed for it. Your logs are still kept. You can
       change this in Settings.
     </p>
@@ -103,7 +103,7 @@ export function FertilityEstimate({ summary, contextLabel }: { summary: Summary;
       <details>
         <summary>How these dates are worked out</summary>
         <p className="muted">
-          Growing Rose counts back from your estimated next period. Most likely: {a.lutealTypical.min}–{a.lutealTypical.max}{" "}
+          Red Mist counts back from your estimated next period. Most likely: {a.lutealTypical.min}–{a.lutealTypical.max}{" "}
           days before it. Possible: {a.lutealPossible.min}–{a.lutealPossible.max} days before it. The fertile days start{" "}
           {a.fertileDaysBeforeOvulation} days before ovulation and end on the last possible ovulation day. These numbers
           are wide on purpose and are still waiting for review by a qualified clinician.{" "}

@@ -45,7 +45,7 @@ export function App() {
   if (failed) {
     return (
       <main className="center">
-        <p>Growing Rose could not reach its server. Check your connection and reload.</p>
+        <p>Red Mist could not reach its server. Check your connection and reload.</p>
       </main>
     );
   }
@@ -92,7 +92,7 @@ function Shell({
     <div className="app">
       <header className="topbar">
         <img src="/icon.svg" alt="" width={32} height={32} />
-        <span className="brand">Growing Rose</span>
+        <span className="brand">Red Mist</span>
       </header>
 
       <nav className="tabs" aria-label="Main">
@@ -132,7 +132,7 @@ function Shell({
           </>
         )}
         <p className="disclaimer">
-          Growing Rose is for tracking and education. It is not medical advice, cannot diagnose any condition, and is not
+          Red Mist is for tracking and education. It is not medical advice, cannot diagnose any condition, and is not
           a method of contraception.
         </p>
       </main>

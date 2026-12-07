@@ -47,14 +47,14 @@ export function Learn() {
         </ol>
         <p className="muted">
           Some people notice changes in mood, energy, sleep, breasts or appetite at different points in the cycle.
-          Others notice nothing. Logging these in Growing Rose only shows your own pattern; it does not explain a cause.
+          Others notice nothing. Logging these in Red Mist only shows your own pattern; it does not explain a cause.
         </p>
       </article>
 
       <article className="card stack">
         <h2>How the next-period estimate works</h2>
         <p>
-          Once you have logged at least {P.minCompletedCycles} complete cycles, Growing Rose looks at up to your{" "}
+          Once you have logged at least {P.minCompletedCycles} complete cycles, Red Mist looks at up to your{" "}
           {P.recentCycleWindow} most recent cycle lengths. The estimate starts on the day your shortest recent cycle would
           end, and finishes on the day your longest would end. "Most likely" is the middle half of your own recent
           lengths.
@@ -69,7 +69,7 @@ export function Learn() {
       <article className="card stack">
         <h2>How the ovulation and fertile-window estimate works</h2>
         <p>
-          Growing Rose counts back from your estimated next period. The time from ovulation to the next period (the
+          Red Mist counts back from your estimated next period. The time from ovulation to the next period (the
           luteal phase) is often around two weeks in research studies, but it is not the same for everyone, and one
           recent study found it is not reliably 13–14 days. So the app uses a range:
         </p>
@@ -92,7 +92,7 @@ export function Learn() {
         <p className="note">
           <strong>These are estimates from counting days.</strong> A calendar cannot tell when ovulation happens, and it
           can be wrong by days, especially if your cycles vary, if you are stressed or unwell, or if you travel. They do
-          not confirm that you ovulated. Growing Rose is <strong>not contraception</strong>: never use these dates to
+          not confirm that you ovulated. Red Mist is <strong>not contraception</strong>: never use these dates to
           decide when unprotected sex is safe. The same research found the fertile window moves from cycle to cycle,
           even in regular cycles.
         </p>
@@ -109,7 +109,7 @@ export function Learn() {
       </article>
 
       <article className="card stack">
-        <h2>What Growing Rose is not</h2>
+        <h2>What Red Mist is not</h2>
         <ul>
           <li>It is not a method of contraception. Do not use it to decide when unprotected sex is "safe".</li>
           <li>It cannot tell you whether you are pregnant. Only a pregnancy test or a clinician can.</li>
@@ -151,7 +151,7 @@ export function Learn() {
         <h2>Review status</h2>
         <p className="muted">
           Methods {METHOD_ID} and {FERTILITY_METHOD_ID}, engine version {ENGINE_VERSION}. The methods, their parameters
-          and this text are pending review by a qualified clinician. Growing Rose has not been clinically reviewed or
+          and this text are pending review by a qualified clinician. Red Mist has not been clinically reviewed or
           medically validated.
         </p>
       </article>

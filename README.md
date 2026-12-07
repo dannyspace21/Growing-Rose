@@ -1,4 +1,4 @@
-# 🌹 Growing Rose
+# 🌹 Red Mist
 
 **A private period and ovulation tracker that runs on your own NAS or computer.** Nothing is sent to anyone: no accounts with a company, no analytics, no adverts, no cloud. Your cycle history belongs to you.
 
@@ -17,7 +17,7 @@
 ## Highlights
 
 ### Private by design
-- **Your data stays on your server.** Growing Rose talks to nobody else: no tracking, no analytics, no outside services, no AI.
+- **Your data stays on your server.** Red Mist talks to nobody else: no tracking, no analytics, no outside services, no AI.
 - **Encrypted on disk.** Your records and backups are encrypted with keys that live apart from the data, so a copied disk or backup is unreadable.
 - **No account needed.** Open it and start. If you want a lock, turn on **sign-in with a passkey** (fingerprint, face or PIN) in Settings, and off again whenever you like.
 - **Yours to take or erase.** Export everything as a file, or delete everything for good, in one tap.
@@ -28,6 +28,7 @@
 - **Daily log:** flow, symptoms and pain, mood, cervical fluid, basal body temperature, ovulation and pregnancy tests, medication, intimacy, weight and notes. All optional.
 - **Insights:** cycle and period length history, a temperature chart that leaves missed days blank, symptom history and test history.
 - **Learn:** plain-language explanations of the cycle, the phases and hormones, and exactly how every estimate is worked out, with its sources.
+- **One-tap updates:** **Settings → Updates** checks for a new version and installs it. It only contacts GitHub when you press Check.
 - **Works everywhere:** phones, tablets and desktop browsers. Add it to your phone's home screen to use it like an app.
 
 ### Make it yours

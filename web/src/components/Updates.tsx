@@ -29,7 +29,7 @@ export function Updates({ isAdmin }: { isAdmin: boolean }) {
       setInfo(await api<Info>("GET", "/api/system"));
       setOffline(false);
     } catch {
-      // While Growing Rose restarts for an update, requests fail for a minute or so. That is expected.
+      // While Red Mist restarts for an update, requests fail for a minute or so. That is expected.
       setOffline(true);
     }
   }, []);
@@ -73,7 +73,7 @@ export function Updates({ isAdmin }: { isAdmin: boolean }) {
     <div className="card stack">
       <h2>Updates</h2>
       <p className="muted">
-        Growing Rose never updates by itself. When you press <strong>Check</strong>, your server asks GitHub whether a
+        Red Mist never updates by itself. When you press <strong>Check</strong>, your server asks GitHub whether a
         newer version exists. Nothing about you or your data is sent.
       </p>
 
@@ -93,7 +93,7 @@ export function Updates({ isAdmin }: { isAdmin: boolean }) {
         </>
       ) : (
         <>
-          {restarting && <p aria-live="polite">Restarting Growing Rose with the new version. This page will reload by itself.</p>}
+          {restarting && <p aria-live="polite">Restarting Red Mist with the new version. This page will reload by itself.</p>}
           {!restarting && state === "checking" && <p aria-busy="true">Checking for a newer version…</p>}
           {!restarting && state === "updating" && (
             <p aria-busy="true" aria-live="polite">
@@ -135,7 +135,7 @@ export function Updates({ isAdmin }: { isAdmin: boolean }) {
                   onClick={() => {
                     if (
                       window.confirm(
-                        "Update now? Growing Rose will keep running while the new version is built, then restart for about a minute. Your data and keys are kept.",
+                        "Update now? Red Mist will keep running while the new version is built, then restart for about a minute. Your data and keys are kept.",
                       )
                     )
                       void start("update");

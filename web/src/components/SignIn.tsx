@@ -45,12 +45,12 @@ export function SignIn({
   return (
     <main className="center signin">
       <img src="/icon.svg" alt="" width={96} height={96} />
-      <h1>Growing Rose</h1>
+      <h1>Red Mist</h1>
       <p className="muted">A private period and cycle tracker.</p>
 
       {setupRequired ? (
         <form onSubmit={create} className="card stack">
-          <h2>Set up Growing Rose</h2>
+          <h2>Set up Red Mist</h2>
           <p>
             You are the first person here, so this account will be the administrator. You will sign in with a passkey
             (Face ID, Touch ID, Windows Hello or a security key). There is no password.
