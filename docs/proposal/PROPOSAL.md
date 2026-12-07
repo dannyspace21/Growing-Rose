@@ -1,6 +1,6 @@
 # Growing Rose — implementation proposal (for product-owner review)
 
-Status: **Proposal only. No application code has been written.** Per issue #1, building starts only after the product owner approves this proposal and the mockups.
+Status: **Approved by the product owner on 6 Dec 2026** (decisions recorded in §1). Building starts with the Docker deployment (backend and web app); the iOS app follows.
 
 Companion files:
 - `mockups/screens-lowfi.svg` (and `.png`): low-fidelity wireframes for Today, Calendar, Day log, Insights, and the screen inventory. Sample values are illustrative and not real data.
@@ -10,7 +10,7 @@ Phase numbering follows the brief: 1 Discovery and approval (this document), 2 M
 
 ## 1. Decisions needed from the product owner
 
-These choices change the architecture, so they are not assumed here. Each has a recommendation.
+These choices change the architecture, so they were not assumed. **Product-owner decisions (6 Dec 2026):** D1 = (a) now, designed so (b) can be added later; D2–D4 as recommended; D5 as recommended, reviewer still to be named; D6 decided.
 
 | # | Decision | Options | Recommendation |
 |---|---|---|---|
@@ -49,7 +49,7 @@ Principle: one domain model, one cycle-estimation library, two clients, one back
 - **TypeScript + Fastify** for the API. Shares types with the web client. Mature, small container footprint, good for a home NAS.
 - **Rejected:** Vapor (Swift). It would unify languages, but the ecosystem for self-hosted Docker deployment is thinner, and it adds risk to the web path.
 - **Database: SQLite (WAL mode) in MVP, behind a repository layer.** One file, simple backups, no extra container. Trade-off: limited write concurrency, which is acceptable for a household-scale self-hosted service. PostgreSQL is the documented upgrade path if the service ever serves many accounts. The migration plan is in §3.
-- **ORM and migrations:** Drizzle ORM with versioned SQL migrations. Migrations run at container start, and each is tested against fixture databases at every past schema version. Real user data is never used in tests.
+- **Migrations:** plain, numbered SQL migrations in the server, with no ORM (fewer dependencies to audit). Migrations run at container start after an automatic encrypted backup, and each is tested against fixture databases at every past schema version. Real user data is never used in tests.
 
 ### 2.3 Cycle-estimation library
 
@@ -73,12 +73,11 @@ Principle: one domain model, one cycle-estimation library, two clients, one back
 
 ### 2.6 Docker deployment
 
-- `docker-compose.yml` with two services: `api` (Node, serves the built web app and the API) and optional `reverse-proxy` (Caddy, automatic TLS). A single named volume holds the SQLite file and encrypted backups.
-- Images run as non-root, with read-only root filesystems where possible. Versions pinned.
+- `docker-compose.yml` with two services: `app` (Node, serves the built web app and the API) and `tailscale` (sidecar that gives the app a private HTTPS address on the owner's tailnet). The SQLite file lives in a `data` volume; encrypted backups go to a separate `backups` folder that can point at another disk.
+- Images run as non-root with a read-only root filesystem, all Linux capabilities dropped, and `no-new-privileges`. Base images and dependencies are pinned. The image builds on both amd64 and arm64, so it suits the UGREEN DH2300 whichever CPU it has.
 - Health check endpoint. Backups are encrypted with a key kept outside the container.
-- **TLS on a home NAS:** two supported setups, documented with step-by-step guides.
-  - Public domain: Caddy obtains certificates automatically (HTTP or DNS challenge).
-  - LAN or VPN only: a local certificate authority, which each device, including the iPhone, must be set to trust.
+- **TLS on a home NAS (decided: Tailscale).** The app is reachable only from devices signed in to the owner's tailnet. Tailscale issues a real HTTPS certificate for the `*.ts.net` name, so no port is opened on the router and no device needs a custom certificate authority. Step-by-step guide: `docs/deploy/nas-tailscale.md`.
+  - Other setups (a public domain with Caddy, or a local certificate authority) remain possible later but are not documented for the MVP.
   Plain HTTP is not supported, because passkeys and secure cookies require HTTPS.
 - **Not covered by Docker:** the iOS binary. Section 5 covers signing, TestFlight, and App Store distribution.
 
@@ -240,7 +239,7 @@ Security tests (MVP): cross-account access tests, auth and session-revocation te
 - Cannot protect data from a person who has access to an unlocked device.
 - Backups depend on the user's NAS and key handling.
 - iOS distribution depends on Apple review and program membership. App Review will need access to a demo server.
-- Self-hosting needs a domain name or a trusted local certificate (§2.6).
+- Self-hosting needs a Tailscale account with MagicDNS and HTTPS certificates turned on (§2.6).
 - Clinical content is pending review until §6.5 is complete.
 
 ## 11. What happens next
