@@ -1,40 +1,28 @@
-# Growing Rose on a NAS, reachable only over your private Tailscale network, with HTTPS.
-# Step-by-step guide: docs/deploy/nas-tailscale.md
+# Growing Rose: the simple way to run it. Start with:   docker compose up -d
+# Then open  http://<your-NAS-address>:8080  in a browser. No account, no setup file.
+# Guide: docs/deploy/nas.md   (private HTTPS from anywhere: docker-compose.tailscale.yml)
 name: growing-rose
 
 services:
-  tailscale:
-    image: tailscale/tailscale:v1.104.7
-    hostname: ${TS_HOSTNAME:-growing-rose}
-    environment:
-      TS_AUTHKEY: ${TS_AUTHKEY:?Set TS_AUTHKEY in .env}
-      TS_STATE_DIR: /var/lib/tailscale
-      TS_USERSPACE: "true"
-      TS_SERVE_CONFIG: /config/serve.json
-    volumes:
-      - tailscale-state:/var/lib/tailscale
-      - ./deploy/tailscale/serve.json:/config/serve.json:ro
-    restart: unless-stopped
-
-  app:
+  growing-rose:
+    build:
+      context: .
+      args:
+        RUN_TESTS: "0" # skip the test suite while building on the NAS; CI runs it
     image: growing-rose:latest
-    build: .
-    # Shares the Tailscale container's network: no ports are opened on the NAS itself.
-    network_mode: service:tailscale
-    depends_on:
-      - tailscale
+    container_name: growing-rose
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8080}:8080"
     environment:
-      PUBLIC_ORIGIN: https://${TS_HOSTNAME:-growing-rose}.${TS_TAILNET:?Set TS_TAILNET in .env}
-      HOST: 127.0.0.1
-      DATA_KEY_FILE: /run/secrets/data_key
-      BACKUP_KEY_FILE: /run/secrets/backup_key
       BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-30}
-    secrets:
-      - data_key
-      - backup_key
+      # Only for moving to a new device: the keys printed by `show-keys`. Normally left empty.
+      DATA_KEY: ${DATA_KEY:-}
+      BACKUP_KEY: ${BACKUP_KEY:-}
     volumes:
-      - data:/data
-      - ${BACKUP_PATH:-backups}:/backups
+      - data:/data # your records, encrypted
+      - keys:/keys # the encryption keys, made on first start, kept apart from data and backups
+      - ${BACKUP_PATH:-backups}:/backups # encrypted daily backups
     read_only: true
     tmpfs:
       - /tmp
@@ -42,15 +30,8 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
-    restart: unless-stopped
-
-secrets:
-  data_key:
-    file: ./secrets/data_key
-  backup_key:
-    file: ./secrets/backup_key
 
 volumes:
-  tailscale-state:
   data:
+  keys:
   backups:

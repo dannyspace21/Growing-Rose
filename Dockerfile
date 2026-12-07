@@ -16,8 +16,10 @@ COPY packages packages
 COPY spec spec
 COPY server server
 COPY web web
-# The image is only built if the calculation and security tests pass.
-RUN npm test && npm run build
+# By default the image is only built if the calculation and security tests pass.
+# Home-NAS builds can skip them (RUN_TESTS=0) to build faster; CI always runs them.
+ARG RUN_TESTS=1
+RUN if [ "$RUN_TESTS" = "1" ]; then npm test; fi && npm run build
 
 # Runtime needs only the bundled server, the built web app, and the native SQLite driver.
 RUN --mount=type=secret,id=build_ca,required=false \
@@ -37,10 +39,10 @@ ENV NODE_ENV=production \
     PORT=8080
 WORKDIR /app
 COPY --from=build /out /app
-RUN mkdir -p /data /backups && chown node:node /data /backups
+RUN mkdir -p /data /backups /keys && chown node:node /data /backups /keys && chmod 700 /keys
 USER node
 EXPOSE 8080
-VOLUME ["/data", "/backups"]
+VOLUME ["/data", "/backups", "/keys"]
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
 CMD ["node", "server/dist/index.js"]

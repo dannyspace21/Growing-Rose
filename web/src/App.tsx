@@ -62,15 +62,19 @@ export function App() {
       />
     );
   }
-  return <Shell account={auth.account} onAuthChange={refresh} onCodes={setCodes} />;
+  return <Shell account={auth.account} open={auth.open} canProtect={auth.canProtect} onAuthChange={refresh} onCodes={setCodes} />;
 }
 
 function Shell({
   account,
+  open,
+  canProtect,
   onAuthChange,
   onCodes,
 }: {
   account: NonNullable<AuthState["account"]>;
+  open: boolean;
+  canProtect: boolean;
   onAuthChange: () => Promise<void>;
   onCodes: (codes: string[]) => void;
 }) {
@@ -124,7 +128,7 @@ function Shell({
             {tab === "calendar" && <Calendar store={store} onOpenDay={setSheetDate} />}
             {tab === "insights" && <Insights store={store} />}
             {tab === "learn" && <Learn />}
-            {tab === "settings" && <Settings store={store} account={account} onAuthChange={onAuthChange} onCodes={onCodes} />}
+            {tab === "settings" && <Settings store={store} account={account} open={open} canProtect={canProtect} onAuthChange={onAuthChange} onCodes={onCodes} />}
           </>
         )}
         <p className="disclaimer">

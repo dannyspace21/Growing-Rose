@@ -18,6 +18,10 @@
           "status": "none",
           "reason": "no_periods",
           "completedCycles": 0
+        },
+        "fertility": {
+          "status": "unavailable",
+          "reason": "no_periods"
         }
       }
     },
@@ -43,6 +47,10 @@
           "reason": "insufficient_history",
           "completedCycles": 0,
           "needed": 3
+        },
+        "fertility": {
+          "status": "unavailable",
+          "reason": "insufficient_history"
         }
       }
     },
@@ -75,6 +83,10 @@
           "reason": "insufficient_history",
           "completedCycles": 2,
           "needed": 3
+        },
+        "fertility": {
+          "status": "unavailable",
+          "reason": "insufficient_history"
         }
       }
     },
@@ -125,7 +137,32 @@
             "shortestCycle": 28,
             "longestCycle": 28
           },
-          "pastEstimate": false
+          "pastEstimate": false,
+          "likelyStart": "2026-04-23",
+          "likelyEnd": "2026-04-23"
+        },
+        "fertility": {
+          "status": "estimate",
+          "ovulation": {
+            "possible": {
+              "start": "2026-04-07",
+              "end": "2026-04-13"
+            },
+            "likely": {
+              "start": "2026-04-09",
+              "end": "2026-04-11"
+            }
+          },
+          "fertileWindow": {
+            "possible": {
+              "start": "2026-04-02",
+              "end": "2026-04-13"
+            },
+            "likely": {
+              "start": "2026-04-04",
+              "end": "2026-04-11"
+            }
+          }
         }
       }
     },
@@ -182,7 +219,32 @@
             "shortestCycle": 26,
             "longestCycle": 31
           },
-          "pastEstimate": false
+          "pastEstimate": false,
+          "likelyStart": "2026-12-29",
+          "likelyEnd": "2026-12-31"
+        },
+        "fertility": {
+          "status": "estimate",
+          "ovulation": {
+            "possible": {
+              "start": "2026-12-11",
+              "end": "2026-12-22"
+            },
+            "likely": {
+              "start": "2026-12-15",
+              "end": "2026-12-19"
+            }
+          },
+          "fertileWindow": {
+            "possible": {
+              "start": "2026-12-06",
+              "end": "2026-12-22"
+            },
+            "likely": {
+              "start": "2026-12-10",
+              "end": "2026-12-19"
+            }
+          }
         }
       }
     },
@@ -244,6 +306,9 @@
             "longestCycle": 30
           },
           "pastEstimate": false
+        },
+        "fertility": {
+          "status": "estimate"
         }
       }
     },
@@ -285,6 +350,9 @@
             "longestCycle": 38
           },
           "pastEstimate": false
+        },
+        "fertility": {
+          "status": "estimate"
         }
       }
     },
@@ -326,6 +394,9 @@
             "longestCycle": 23
           },
           "pastEstimate": false
+        },
+        "fertility": {
+          "status": "estimate"
         }
       }
     },
@@ -366,6 +437,10 @@
           "status": "none",
           "reason": "unsupported_context",
           "completedCycles": 3
+        },
+        "fertility": {
+          "status": "unavailable",
+          "reason": "unsupported_context"
         }
       }
     },
@@ -411,6 +486,10 @@
             "longestCycle": 28
           },
           "pastEstimate": true
+        },
+        "fertility": {
+          "status": "unavailable",
+          "reason": "period_overdue"
         }
       }
     },
@@ -452,6 +531,9 @@
             "longestCycle": 30
           },
           "pastEstimate": false
+        },
+        "fertility": {
+          "status": "estimate"
         }
       }
     },
@@ -503,6 +585,9 @@
             "longestCycle": 28
           },
           "pastEstimate": false
+        },
+        "fertility": {
+          "status": "estimate"
         }
       }
     },
@@ -554,6 +639,9 @@
             "longestCycle": 28
           },
           "pastEstimate": false
+        },
+        "fertility": {
+          "status": "estimate"
         }
       }
     },
@@ -602,6 +690,9 @@
             "longestCycle": 29
           },
           "pastEstimate": false
+        },
+        "fertility": {
+          "status": "estimate"
         }
       }
     }

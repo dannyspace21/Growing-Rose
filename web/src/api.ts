@@ -28,6 +28,10 @@ export async function api<T>(method: string, url: string, body?: unknown): Promi
 export interface AuthState {
   setupRequired: boolean;
   signedIn: boolean;
+  /** No sign-in is set up: anyone who can reach this address can use the app. */
+  open: boolean;
+  /** This address is secure enough for passkeys (HTTPS, or localhost). */
+  canProtect: boolean;
   account: { handle: string; isAdmin: boolean; mustAddPasskey: boolean } | null;
 }
 
@@ -50,10 +54,12 @@ export async function signIn(): Promise<void> {
   await api("POST", "/api/auth/login/verify", { challengeId, response });
 }
 
-export async function addPasskey(): Promise<void> {
+/** Adds a passkey. The first one turns on sign-in and returns recovery codes. */
+export async function addPasskey(): Promise<string[] | null> {
   const { challengeId, options } = await api<{ challengeId: string; options: never }>("POST", "/api/account/passkeys/options", {});
   const response = await startRegistration({ optionsJSON: options });
-  await api("POST", "/api/account/passkeys/verify", { challengeId, response });
+  const res = await api<{ recoveryCodes?: string[] }>("POST", "/api/account/passkeys/verify", { challengeId, response });
+  return res.recoveryCodes ?? null;
 }
 
 /** Turns browser and API errors into a sentence for the user. */

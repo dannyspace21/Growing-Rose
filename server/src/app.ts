@@ -26,6 +26,20 @@ const SECURITY_HEADERS: Record<string, string> = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
 };
 
+/**
+ * Cross-site request protection. With a configured address, the request must come from it.
+ * Otherwise it must come from the same host the browser asked for.
+ */
+export function originAllowed(origin: string | undefined, host: string | undefined, publicOrigin: string | null): boolean {
+  if (!origin) return false;
+  if (publicOrigin) return origin === publicOrigin;
+  try {
+    return !!host && new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
 export interface AppOptions {
   /** Pass a logger stream in tests; defaults to stdout JSON logs. */
   logger?: FastifyServerOptions["logger"];
@@ -67,17 +81,19 @@ export async function buildApp(config: Config, db: DB, options: AppOptions = {})
   app.addHook("onRequest", async (req, reply) => {
     // Cross-site request protection: unsafe API calls must come from our own origin.
     if (req.url.startsWith("/api/") && !SAFE_METHODS.has(req.method)) {
-      if (req.headers.origin !== config.publicOrigin) {
+      if (!originAllowed(req.headers.origin, req.headers.host, config.publicOrigin)) {
         return reply.code(403).send({ error: "bad_origin", message: "Request blocked" });
       }
     }
     const token = req.cookies[SESSION_COOKIE];
     req.session = token ? auth.sessionFromToken(token) : null;
+    // No-login mode: until a passkey is set up, the household's single account is used automatically.
+    if (!req.session && req.url.startsWith("/api/")) req.session = auth.openSession();
   });
 
   app.addHook("onSend", async (req, reply, payload) => {
     for (const [k, v] of Object.entries(SECURITY_HEADERS)) reply.header(k, v);
-    if (config.publicOrigin.startsWith("https:")) {
+    if (config.publicOrigin ? config.publicOrigin.startsWith("https:") : req.protocol === "https") {
       reply.header("Strict-Transport-Security", "max-age=31536000");
     }
     if (req.url.startsWith("/api/")) reply.header("Cache-Control", "no-store");
@@ -162,8 +178,13 @@ export async function buildApp(config: Config, db: DB, options: AppOptions = {})
     const s = requireSession(req, reply);
     if (!s) return;
     const body = z.object({ confirmHandle: z.string() }).safeParse(req.body);
-    if (!body.success || body.data.confirmHandle.trim().toLowerCase() !== s.handle.toLowerCase()) {
-      return reply.code(400).send({ error: "confirm_mismatch", message: "Type your account name to confirm" });
+    // With no sign-in there is no account name to type, so the person types "delete".
+    const expected = s.open ? "delete" : s.handle;
+    if (!body.success || body.data.confirmHandle.trim().toLowerCase() !== expected.toLowerCase()) {
+      return reply.code(400).send({
+        error: "confirm_mismatch",
+        message: s.open ? 'Type "delete" to confirm' : "Type your account name to confirm",
+      });
     }
     db.transaction(() => {
       // Foreign keys cascade to credentials, sessions, recovery codes and records.

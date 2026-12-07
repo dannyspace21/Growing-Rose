@@ -7,6 +7,7 @@ import { migrate, openDatabase } from "./db.ts";
 
 const usage = `Growing Rose admin commands
 
+  show-keys                   Print the encryption keys in use (store a copy somewhere safe)
   gen-key                     Print a new random 32-byte key (base64) for DATA_KEY or BACKUP_KEY
   backup-now                  Write an encrypted backup now
   list-backups                List backups, oldest first
@@ -25,6 +26,13 @@ switch (cmd) {
   case "gen-key":
     console.log(randomBytes(32).toString("base64"));
     break;
+  case "show-keys": {
+    const config = loadConfig();
+    console.log(`DATA_KEY=${config.dataKey.toString("base64")}`);
+    console.log(`BACKUP_KEY=${config.backupKey.toString("base64")}`);
+    console.log("\nKeep these somewhere safe, away from this device. Backups cannot be restored without BACKUP_KEY.");
+    break;
+  }
   case "backup-now": {
     const config = loadConfig();
     const db = openDatabase(path.join(config.dataDir, "growing-rose.db"));

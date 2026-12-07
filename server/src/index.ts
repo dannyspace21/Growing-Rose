@@ -32,4 +32,4 @@ process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);
 
 await app.listen({ port: config.port, host: config.host });
-app.log.info(`Growing Rose listening for ${config.publicOrigin}`);
+app.log.info(`Growing Rose is running on port ${config.port}${config.requireLogin ? "" : " (sign-in is optional)"}`);

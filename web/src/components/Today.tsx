@@ -1,9 +1,9 @@
 import type { Store } from "../data";
 import { long, short } from "../format";
-import { FertilityUnavailable, NextPeriod } from "./Estimate";
+import { FertilityEstimate, NextPeriod, PeriodHeadsUp } from "./Estimate";
 
 export function Today({ store, onOpenDay }: { store: Store; onOpenDay: (date: string) => void }) {
-  const { summary, today, periods } = store;
+  const { summary, today, periods, prefs } = store;
   const latest = periods.at(-1);
   const openPeriod = latest && latest.data.end === null && latest.data.start <= today ? latest : null;
   const todayLog = store.dayLogs.get(today)?.data;
@@ -11,6 +11,8 @@ export function Today({ store, onOpenDay }: { store: Store; onOpenDay: (date: st
   return (
     <section className="stack">
       <h1>{long(today)}</h1>
+
+      {prefs.reminders && <PeriodHeadsUp summary={summary} today={today} />}
 
       <div className="card hero">
         {summary.cycleDay !== null && summary.latestPeriod ? (
@@ -23,7 +25,7 @@ export function Today({ store, onOpenDay }: { store: Store; onOpenDay: (date: st
         ) : (
           <p className="cycle-day">No periods logged yet</p>
         )}
-        <NextPeriod summary={summary} contextLabel={store.settings.context} />
+        <NextPeriod summary={summary} contextLabel={prefs.context} showLikely={prefs.showLikely} />
       </div>
 
       <div className="row wrap">
@@ -50,10 +52,16 @@ export function Today({ store, onOpenDay }: { store: Store; onOpenDay: (date: st
         </p>
       )}
 
-      <div className="card">
-        <h2>Fertile window and ovulation</h2>
-        <FertilityUnavailable />
-      </div>
+      {prefs.showFertility ? (
+        <div className="card stack">
+          <h2>Fertile window and ovulation</h2>
+          <FertilityEstimate summary={summary} contextLabel={prefs.context} />
+        </div>
+      ) : (
+        <p className="muted">
+          Fertile-window and ovulation estimates are hidden. You can show them again in <a href="#settings">Settings</a>.
+        </p>
+      )}
     </section>
   );
 }

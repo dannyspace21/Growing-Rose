@@ -6,15 +6,20 @@
  * ovulation, and abstains when there is not enough history.
  *
  * Method and parameters are described in docs/proposal/PROPOSAL.md §6.3 and are
- * PENDING CLINICAL REVIEW. Fertile-window and ovulation estimates are not
- * implemented: their method must first be sourced in the evidence register and
- * approved by the clinical reviewer.
+ * PENDING CLINICAL REVIEW.
+ *
+ * Ovulation and fertile-window estimates (decision D7, product owner) are
+ * calendar arithmetic: they count back from the estimated next period using a
+ * range of luteal-phase lengths, and then extend the fertile window back from
+ * ovulation. They are estimates only. They are never a confirmation of
+ * ovulation, never a "safe day", and are not contraception. The parameters are
+ * deliberately wide and are listed in docs/medical/evidence-register.md.
  *
  * The same behaviour is pinned by the shared test vectors in spec/cycle-vectors,
  * which any other implementation (for example the iOS app) must also pass.
  */
 
-export const ENGINE_VERSION = "0.1.0";
+export const ENGINE_VERSION = "0.2.0";
 
 /** Proposed starting parameters. Status: pending clinical review (proposal §6.3). */
 export const PARAMETERS = {
@@ -22,9 +27,19 @@ export const PARAMETERS = {
   minCompletedCycles: 3,
   /** Number of most recent completed cycles used for the range. */
   recentCycleWindow: 6,
+  /**
+   * Luteal phase = days from ovulation to the first day of the next period.
+   * "possible" is a wide range used for the outer estimate; "typical" is the
+   * narrower range used for the "most likely" estimate.
+   */
+  lutealPossible: { min: 10, max: 16 },
+  lutealTypical: { min: 12, max: 14 },
+  /** Days before ovulation on which intercourse can lead to pregnancy (sperm survive up to about 5 days). */
+  fertileDaysBeforeOvulation: 5,
 } as const;
 
 export const METHOD_ID = "calendar-range-v1";
+export const FERTILITY_METHOD_ID = "calendar-luteal-v1";
 
 /** A calendar date, YYYY-MM-DD, in the user's local calendar. */
 export type ISODate = string;
@@ -71,6 +86,13 @@ export interface CompletedCycle {
 
 export type NoPredictionReason = "no_periods" | "insufficient_history" | "unsupported_context";
 
+export interface DateSpan {
+  /** First day, inclusive. */
+  start: ISODate;
+  /** Last day, inclusive. */
+  end: ISODate;
+}
+
 export type Prediction =
   | {
       status: "estimate";
@@ -78,6 +100,12 @@ export type Prediction =
       /** Earliest and latest estimated first day of the next period, inclusive. */
       earliestStart: ISODate;
       latestStart: ISODate;
+      /**
+       * The middle half of the user's own recent cycle lengths (rounded inward),
+       * as the first day of the next period. Always inside earliestStart..latestStart.
+       */
+      likelyStart: ISODate;
+      likelyEnd: ISODate;
       basis: { cyclesUsed: number; shortestCycle: number; longestCycle: number };
       /** True when today is after latestStart and no newer period is recorded. */
       pastEstimate: boolean;
@@ -89,6 +117,24 @@ export type Prediction =
       /** Completed cycles needed, for reason insufficient_history. */
       needed?: number;
     };
+
+export type FertilityUnavailableReason = NoPredictionReason | "period_overdue";
+
+export type Fertility =
+  | {
+      status: "estimate";
+      method: typeof FERTILITY_METHOD_ID;
+      /** Estimated ovulation day: a wide "possible" range and a narrower "likely" range. */
+      ovulation: { possible: DateSpan; likely: DateSpan };
+      /** Days on which intercourse could lead to pregnancy, if ovulation happens in the matching range. */
+      fertileWindow: { possible: DateSpan; likely: DateSpan };
+      assumptions: {
+        lutealPossible: { min: number; max: number };
+        lutealTypical: { min: number; max: number };
+        fertileDaysBeforeOvulation: number;
+      };
+    }
+  | { status: "unavailable"; reason: FertilityUnavailableReason };
 
 export type Warning = "future_periods_ignored" | "duplicate_starts_ignored";
 
@@ -103,8 +149,8 @@ export interface Summary {
   /** Chronological completed cycles from the user's records. */
   completedCycles: CompletedCycle[];
   prediction: Prediction;
-  /** Not implemented on purpose until the method is clinically reviewed. */
-  fertility: { status: "unavailable"; reason: "pending_clinical_review" };
+  /** Calendar-based estimate for the current cycle. Not a confirmation of ovulation. */
+  fertility: Fertility;
   warnings: Warning[];
 }
 
@@ -204,7 +250,7 @@ export function summarize(input: EngineInput): Summary {
     inPeriodToday,
     completedCycles,
     prediction,
-    fertility: { status: "unavailable", reason: "pending_clinical_review" },
+    fertility: estimateFertility(prediction, latest?.start ?? null),
     warnings,
   };
 }
@@ -234,12 +280,65 @@ function predict(
   const shortest = Math.min(...recent);
   const longest = Math.max(...recent);
   const latestEstimate = latestStart + longest;
+  const sorted = [...recent].sort((a, b) => a - b);
+  let likelyLo = Math.ceil(quantile(sorted, 0.25) - 1e-9);
+  let likelyHi = Math.floor(quantile(sorted, 0.75) + 1e-9);
+  if (likelyLo > likelyHi) likelyLo = likelyHi = Math.round(quantile(sorted, 0.5));
   return {
     status: "estimate",
     method: METHOD_ID,
     earliestStart: fromDayNumber(latestStart + shortest),
     latestStart: fromDayNumber(latestEstimate),
+    likelyStart: fromDayNumber(latestStart + likelyLo),
+    likelyEnd: fromDayNumber(latestStart + likelyHi),
     basis: { cyclesUsed: recent.length, shortestCycle: shortest, longestCycle: longest },
     pastEstimate: today > latestEstimate,
+  };
+}
+
+/** Linear-interpolated quantile of an ascending list. */
+function quantile(sorted: number[], q: number): number {
+  const pos = (sorted.length - 1) * q;
+  const lo = Math.floor(pos);
+  const hi = Math.ceil(pos);
+  return sorted[lo]! + (sorted[hi]! - sorted[lo]!) * (pos - lo);
+}
+
+/**
+ * Counts back from the estimated next period. Ovulation is estimated to be
+ * lutealPossible.max..min days before the earliest..latest next period (wide), and
+ * lutealTypical.max..min days before the likely range (narrow). The fertile
+ * window starts fertileDaysBeforeOvulation days before the earliest possible
+ * ovulation and ends on the latest. Nothing is shown before day 1 of the cycle.
+ */
+function estimateFertility(prediction: Prediction, latestStart: number | null): Fertility {
+  if (prediction.status === "none") return { status: "unavailable", reason: prediction.reason };
+  if (prediction.pastEstimate || latestStart === null) return { status: "unavailable", reason: "period_overdue" };
+
+  const P = PARAMETERS;
+  const span = (start: number, end: number): DateSpan => {
+    const s = Math.max(start, latestStart);
+    return { start: fromDayNumber(s), end: fromDayNumber(Math.max(end, s)) };
+  };
+  const earliest = toDayNumber(prediction.earliestStart);
+  const latest = toDayNumber(prediction.latestStart);
+  const likelyFrom = toDayNumber(prediction.likelyStart);
+  const likelyTo = toDayNumber(prediction.likelyEnd);
+
+  const ovPossible = span(earliest - P.lutealPossible.max, latest - P.lutealPossible.min);
+  const ovLikely = span(likelyFrom - P.lutealTypical.max, likelyTo - P.lutealTypical.min);
+  const before = P.fertileDaysBeforeOvulation;
+  const fertile = (ov: DateSpan) => span(toDayNumber(ov.start) - before, toDayNumber(ov.end));
+
+  return {
+    status: "estimate",
+    method: FERTILITY_METHOD_ID,
+    ovulation: { possible: ovPossible, likely: ovLikely },
+    fertileWindow: { possible: fertile(ovPossible), likely: fertile(ovLikely) },
+    assumptions: {
+      lutealPossible: { ...P.lutealPossible },
+      lutealTypical: { ...P.lutealTypical },
+      fertileDaysBeforeOvulation: before,
+    },
   };
 }

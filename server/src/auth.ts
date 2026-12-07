@@ -25,6 +25,8 @@ export interface Session {
   handle: string;
   isAdmin: boolean;
   mustAddPasskey: boolean;
+  /** True for the automatic session used while no sign-in is set up. */
+  open?: boolean;
 }
 
 declare module "fastify" {
@@ -50,6 +52,29 @@ export class AuthStore {
 
   accountCount(): number {
     return (this.db.prepare("SELECT COUNT(*) AS n FROM accounts").get() as { n: number }).n;
+  }
+
+  /**
+   * No-login mode. While there is exactly one account and it has no passkey, every
+   * request acts as that account. The account is created on first use. As soon as
+   * a passkey is added (or a second account exists) this returns null and sign-in
+   * is required. Never active when REQUIRE_LOGIN=true.
+   */
+  openSession(): Session | null {
+    if (this.config.requireLogin) return null;
+    const count = this.accountCount();
+    if (count === 0) {
+      this.db
+        .prepare("INSERT INTO accounts (id, handle, is_admin, created_at) VALUES (?, ?, 1, ?)")
+        .run(randomUUID(), "me", nowIso());
+    } else if (count !== 1) {
+      return null;
+    }
+    const row = this.db
+      .prepare("SELECT a.id, a.handle FROM accounts a WHERE NOT EXISTS (SELECT 1 FROM credentials c WHERE c.account_id = a.id)")
+      .get() as { id: string; handle: string } | undefined;
+    if (!row) return null;
+    return { id: "open", accountId: row.id, handle: row.handle, isAdmin: true, mustAddPasskey: false, open: true };
   }
 
   // ---- challenges (single use, short-lived) ----
@@ -157,10 +182,31 @@ export class AuthStore {
   }
 }
 
-function setSessionCookie(reply: FastifyReply, config: Config, token: string) {
+function isSecureRequest(req: FastifyRequest, config: Config): boolean {
+  return config.publicOrigin ? config.publicOrigin.startsWith("https:") : req.protocol === "https";
+}
+
+/** Passkeys need HTTPS (or localhost). Without a configured address, use the address the browser used. */
+function relyingParty(req: FastifyRequest, reply: FastifyReply, config: Config) {
+  if (config.publicOrigin && config.rpId) return { rpID: config.rpId, expectedOrigin: config.publicOrigin };
+  const raw = req.headers.origin;
+  try {
+    const u = new URL(raw ?? "");
+    if (u.protocol === "https:" || u.hostname === "localhost") return { rpID: u.hostname, expectedOrigin: u.origin };
+  } catch {
+    // fall through
+  }
+  void reply.code(400).send({
+    error: "https_required",
+    message: "Passkeys need a secure (HTTPS) address. See the setup guide for the Tailscale option.",
+  });
+  return null;
+}
+
+function setSessionCookie(reply: FastifyReply, req: FastifyRequest, config: Config, token: string) {
   reply.setCookie(SESSION_COOKIE, token, {
     httpOnly: true,
-    secure: config.publicOrigin.startsWith("https:"),
+    secure: isSecureRequest(req, config),
     sameSite: "strict",
     path: "/",
     maxAge: config.sessionDays * 86_400,
@@ -176,21 +222,34 @@ export function requireSession(req: FastifyRequest, reply: FastifyReply): Sessio
 }
 
 export function registerAuthRoutes(app: FastifyInstance, db: DB, config: Config, store: AuthStore) {
-  const rp = { rpID: config.rpId, expectedOrigin: config.publicOrigin };
   const authLimit = { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } };
 
-  app.get("/api/auth/state", async (req) => ({
-    setupRequired: store.accountCount() === 0,
-    signedIn: !!req.session,
-    account: req.session
-      ? { handle: req.session.handle, isAdmin: req.session.isAdmin, mustAddPasskey: req.session.mustAddPasskey }
-      : null,
-  }));
+  app.get("/api/auth/state", async (req) => {
+    let canProtect = false;
+    if (config.publicOrigin) canProtect = true;
+    else {
+      const host = (req.headers.host ?? "").split(":")[0];
+      canProtect = req.protocol === "https" || host === "localhost";
+    }
+    return {
+      setupRequired: store.accountCount() === 0,
+      signedIn: !!req.session,
+      /** No sign-in is set up: anyone who can reach this address can use the app. */
+      open: !!req.session?.open,
+      /** Whether this address is secure enough for passkeys (HTTPS, or localhost). */
+      canProtect,
+      account: req.session
+        ? { handle: req.session.handle, isAdmin: req.session.isAdmin, mustAddPasskey: req.session.mustAddPasskey }
+        : null,
+    };
+  });
 
   // --- registration: first account (becomes admin), or with an invite code ---
   app.post("/api/auth/register/options", authLimit, async (req, reply) => {
     const body = z.object({ handle: Handle, invite: z.string().optional() }).safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: "invalid", message: body.error.issues[0]?.message });
+    const rp = relyingParty(req, reply, config);
+    if (!rp) return;
     const { handle } = body.data;
     const setup = store.accountCount() === 0;
     let inviteHash: string | null = null;
@@ -207,7 +266,7 @@ export function registerAuthRoutes(app: FastifyInstance, db: DB, config: Config,
     const accountId = randomUUID();
     const options = await generateRegistrationOptions({
       rpName: config.rpName,
-      rpID: config.rpId,
+      rpID: rp.rpID,
       userName: handle,
       userID: new TextEncoder().encode(accountId),
       attestationType: "none",
@@ -220,6 +279,8 @@ export function registerAuthRoutes(app: FastifyInstance, db: DB, config: Config,
   app.post("/api/auth/register/verify", authLimit, async (req, reply) => {
     const body = z.object({ challengeId: z.string(), response: z.any() }).safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: "invalid" });
+    const rp = relyingParty(req, reply, config);
+    if (!rp) return;
     const ch = store.takeChallenge<{ handle: string; accountId: string; inviteHash: string | null; setup: boolean }>(
       body.data.challengeId,
       "register",
@@ -262,13 +323,15 @@ export function registerAuthRoutes(app: FastifyInstance, db: DB, config: Config,
     if ("error" in result) return reply.code(409).send({ error: result.error });
 
     const recoveryCodes = store.replaceRecoveryCodes(accountId);
-    setSessionCookie(reply, config, store.createSession(accountId));
+    setSessionCookie(reply, req, config, store.createSession(accountId));
     return { recoveryCodes };
   });
 
   // --- sign in with a passkey (discoverable credential, no user name needed) ---
-  app.post("/api/auth/login/options", authLimit, async () => {
-    const options = await generateAuthenticationOptions({ rpID: config.rpId, userVerification: "required" });
+  app.post("/api/auth/login/options", authLimit, async (req, reply) => {
+    const rp = relyingParty(req, reply, config);
+    if (!rp) return;
+    const options = await generateAuthenticationOptions({ rpID: rp.rpID, userVerification: "required" });
     const challengeId = store.saveChallenge("login", options.challenge, null);
     return { challengeId, options };
   });
@@ -276,6 +339,8 @@ export function registerAuthRoutes(app: FastifyInstance, db: DB, config: Config,
   app.post("/api/auth/login/verify", authLimit, async (req, reply) => {
     const body = z.object({ challengeId: z.string(), response: z.any() }).safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: "invalid" });
+    const rp = relyingParty(req, reply, config);
+    if (!rp) return;
     const ch = store.takeChallenge(body.data.challengeId, "login");
     if (!ch) return reply.code(400).send({ error: "expired", message: "Please try again" });
     const response = body.data.response as AuthenticationResponseJSON;
@@ -309,7 +374,7 @@ export function registerAuthRoutes(app: FastifyInstance, db: DB, config: Config,
       nowIso(),
       cred.id,
     );
-    setSessionCookie(reply, config, store.createSession(cred.account_id));
+    setSessionCookie(reply, req, config, store.createSession(cred.account_id));
     return { ok: true };
   });
 
@@ -319,7 +384,7 @@ export function registerAuthRoutes(app: FastifyInstance, db: DB, config: Config,
     if (!body.success) return reply.code(400).send({ error: "invalid" });
     const accountId = store.useRecoveryCode(body.data.handle.trim(), body.data.code);
     if (!accountId) return reply.code(401).send({ error: "invalid_code", message: "Name or recovery code not recognised" });
-    setSessionCookie(reply, config, store.createSession(accountId, true));
+    setSessionCookie(reply, req, config, store.createSession(accountId, true));
     return { ok: true, mustAddPasskey: true };
   });
 
@@ -346,9 +411,11 @@ export function registerAuthRoutes(app: FastifyInstance, db: DB, config: Config,
   app.post("/api/account/passkeys/options", authLimit, async (req, reply) => {
     const s = requireSession(req, reply);
     if (!s) return;
+    const rp = relyingParty(req, reply, config);
+    if (!rp) return;
     const options = await generateRegistrationOptions({
       rpName: config.rpName,
-      rpID: config.rpId,
+      rpID: rp.rpID,
       userName: s.handle,
       userID: new TextEncoder().encode(s.accountId),
       attestationType: "none",
@@ -367,6 +434,8 @@ export function registerAuthRoutes(app: FastifyInstance, db: DB, config: Config,
     if (!s) return;
     const body = z.object({ challengeId: z.string(), response: z.any() }).safeParse(req.body);
     if (!body.success) return reply.code(400).send({ error: "invalid" });
+    const rp = relyingParty(req, reply, config);
+    if (!rp) return;
     const ch = store.takeChallenge<{ accountId: string }>(body.data.challengeId, "add_passkey");
     if (!ch || ch.data.accountId !== s.accountId) return reply.code(400).send({ error: "expired" });
     let verification;
@@ -384,6 +453,11 @@ export function registerAuthRoutes(app: FastifyInstance, db: DB, config: Config,
     if (!verification.verified) return reply.code(400).send({ error: "verification_failed" });
     store.addCredential(s.accountId, verification.registrationInfo.credential);
     db.prepare("UPDATE sessions SET must_add_passkey = 0 WHERE account_id = ?").run(s.accountId);
+    if (s.open) {
+      // The first passkey ends no-login mode. Keep this device signed in and hand out recovery codes.
+      setSessionCookie(reply, req, config, store.createSession(s.accountId));
+      return { ok: true, recoveryCodes: store.replaceRecoveryCodes(s.accountId) };
+    }
     return { ok: true };
   });
 
@@ -431,6 +505,29 @@ export function registerAuthRoutes(app: FastifyInstance, db: DB, config: Config,
     const s = requireSession(req, reply);
     if (!s) return;
     if (!s.isAdmin) return reply.code(403).send({ error: "forbidden" });
+    if (s.open) {
+      return reply.code(403).send({ error: "sign_in_needed", message: "Turn on sign-in before inviting other people" });
+    }
     return store.createInvite(s.accountId);
+  });
+
+  // --- turn sign-in off again (back to no-login mode). Only when this is the only account. ---
+  app.delete("/api/account/protection", authLimit, async (req, reply) => {
+    const s = requireSession(req, reply);
+    if (!s) return;
+    if (s.open) return { ok: true };
+    if (store.accountCount() !== 1) {
+      return reply.code(400).send({ error: "other_accounts", message: "Other accounts exist, so sign-in cannot be turned off" });
+    }
+    if (config.requireLogin) {
+      return reply.code(400).send({ error: "login_required", message: "This server is set to always require sign-in" });
+    }
+    db.transaction(() => {
+      db.prepare("DELETE FROM credentials WHERE account_id = ?").run(s.accountId);
+      db.prepare("DELETE FROM recovery_codes WHERE account_id = ?").run(s.accountId);
+      db.prepare("DELETE FROM sessions WHERE account_id = ?").run(s.accountId);
+    })();
+    reply.clearCookie(SESSION_COOKIE, { path: "/" });
+    return { ok: true };
   });
 }

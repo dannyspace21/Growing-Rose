@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import type { UserContext } from "@growing-rose/cycle-engine";
 import { addPasskey, api, describeError, type AuthState } from "../api";
-import type { Store } from "../data";
+import type { Settings as Prefs, Store, TrackingKey } from "../data";
 import { withYear } from "../format";
+import { TRACKING } from "../vocab";
 
 const CONTEXTS: { value: UserContext; label: string }[] = [
   { value: "none", label: "None of these" },
@@ -28,11 +29,16 @@ interface PasskeyRow {
 export function Settings({
   store,
   account,
+  open,
+  canProtect,
   onAuthChange,
   onCodes,
 }: {
   store: Store;
   account: NonNullable<AuthState["account"]>;
+  /** No sign-in is set up. */
+  open: boolean;
+  canProtect: boolean;
   onAuthChange: () => Promise<void>;
   onCodes: (codes: string[]) => void;
 }) {
@@ -44,10 +50,11 @@ export function Settings({
   // Shown immediately on tap; rolled back if saving fails.
   const [context, setContext] = useState<UserContext>(store.settings.context);
   useEffect(() => setContext(store.settings.context), [store.settings.context]);
+  const save = (patch: Partial<Prefs>) => store.saveSettings({ ...store.settings, ...patch });
   const chooseContext = async (value: UserContext) => {
     const previous = context;
     setContext(value);
-    if (!(await store.saveSettings({ context: value }))) setContext(previous);
+    if (!(await save({ context: value }))) setContext(previous);
   };
 
   const reload = useCallback(async () => {
@@ -82,6 +89,120 @@ export function Settings({
       )}
 
       <div className="card stack">
+        <h2>What do you want to track?</h2>
+        <p className="muted">
+          Choose what appears when you log a day. Everything is optional, and anything you turn off stays out of your
+          way. Entries you already made are kept.
+        </p>
+        {TRACKING.map(([key, label]) => (
+          <label key={key} className="check">
+            <input
+              type="checkbox"
+              checked={store.prefs.tracking(key as TrackingKey)}
+              onChange={(e) => void save({ tracking: { ...store.settings.tracking, [key]: e.target.checked } })}
+            />
+            {label}
+          </label>
+        ))}
+      </div>
+
+      <div className="card stack">
+        <h2>How it looks</h2>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={store.prefs.showFertility}
+            onChange={(e) => void save({ showFertility: e.target.checked })}
+          />
+          Show estimated fertile window and ovulation
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={store.prefs.showLikely}
+            onChange={(e) => void save({ showLikely: e.target.checked })}
+          />
+          Highlight the most likely days for my next period
+        </label>
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={store.prefs.reminders}
+            onChange={(e) => void save({ reminders: e.target.checked })}
+          />
+          Show a heads-up in the app shortly before my period may start
+        </label>
+        <div className="row wrap">
+          <label>
+            Week starts on
+            <select value={store.prefs.weekStart} onChange={(e) => void save({ weekStart: Number(e.target.value) as 0 | 1 })}>
+              <option value={0}>Sunday</option>
+              <option value={1}>Monday</option>
+            </select>
+          </label>
+          <label>
+            Temperature
+            <select value={store.prefs.bbtUnit} onChange={(e) => void save({ bbtUnit: e.target.value as "C" | "F" })}>
+              <option value="C">°C</option>
+              <option value="F">°F</option>
+            </select>
+          </label>
+          <label>
+            Weight
+            <select value={store.prefs.weightUnit} onChange={(e) => void save({ weightUnit: e.target.value as "kg" | "lb" })}>
+              <option value="kg">kg</option>
+              <option value="lb">lb</option>
+            </select>
+          </label>
+        </div>
+        <p className="muted">
+          Heads-ups appear inside the app only. Nothing is sent to your phone or anywhere else.
+        </p>
+      </div>
+
+      <div className="card stack protect">
+        <h2>Privacy and sign-in</h2>
+        {open ? (
+          <>
+            <p>
+              <strong>Sign-in is off.</strong> Anyone who can open this address can see and change your data. That is
+              fine if only you can reach it, for example on your home network or through Tailscale.
+            </p>
+            {canProtect ? (
+              <>
+                <p>You can lock it with a passkey (fingerprint, face or device PIN). You will get recovery codes too.</p>
+                <button
+                  className="primary"
+                  onClick={() =>
+                    void act(async () => {
+                      const codes = await addPasskey();
+                      await onAuthChange();
+                      if (codes) onCodes(codes);
+                    })
+                  }
+                >
+                  Turn on sign-in with a passkey
+                </button>
+              </>
+            ) : (
+              <p className="muted">
+                Passkeys need a secure (HTTPS) address, and this one is plain HTTP. The setup guide shows how to get an
+                HTTPS address with Tailscale; open the app there to turn sign-in on.
+              </p>
+            )}
+          </>
+        ) : (
+          <p>
+            <strong>Sign-in is on.</strong> Only people with a passkey for this account can open it.
+          </p>
+        )}
+        <p className="muted">
+          Your data stays on the server you run it on. Growing Rose sends nothing to anyone else: no analytics, no
+          adverts, no outside services.
+        </p>
+      </div>
+
+      <div className="card stack">
         <h2>Does any of these apply to you?</h2>
         <p className="muted">
           Optional. Growing Rose does not make period estimates in these situations yet, because its method has not been
@@ -103,6 +224,8 @@ export function Settings({
         </fieldset>
       </div>
 
+      {!open && (
+      <>
       <div className="card stack">
         <h2>Passkeys</h2>
         <ul className="list">
@@ -205,6 +328,27 @@ export function Settings({
       )}
 
       <div className="card stack">
+        <h2>Turn sign-in off</h2>
+        <p className="muted">
+          Returns to no sign-in: anyone who can reach this address can open the app. Only do this if the address is
+          private.
+        </p>
+        <button
+          onClick={() =>
+            void act(async () => {
+              if (!confirm_("Turn sign-in off? Anyone who can reach this address will be able to see your data.")) return;
+              await api("DELETE", "/api/account/protection");
+              await onAuthChange();
+            })
+          }
+        >
+          Turn sign-in off
+        </button>
+      </div>
+      </>
+      )}
+
+      <div className="card stack">
         <h2>Your data</h2>
         <p>Download everything in your account as a file.</p>
         <a className="button" href="/api/export" download>
@@ -215,21 +359,31 @@ export function Settings({
       <div className="card stack danger-zone">
         <h2>Delete account</h2>
         <p>
-          This permanently deletes your account and all of your data from this server now. Encrypted backups that
+          This permanently deletes {open ? "all of your data" : "your account and all of your data"} from this server now. Encrypted backups that
           contain it expire on the server's backup schedule. This cannot be undone.
         </p>
         <label>
-          Type your account name, <strong>{account.handle}</strong>, to confirm
+          {open ? (
+            <>
+              Type <strong>delete</strong> to confirm
+            </>
+          ) : (
+            <>
+              Type your account name, <strong>{account.handle}</strong>, to confirm
+            </>
+          )}
           <input value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" />
         </label>
         <button
           className="danger"
-          disabled={confirm.trim().toLowerCase() !== account.handle.toLowerCase()}
+          disabled={confirm.trim().toLowerCase() !== (open ? "delete" : account.handle.toLowerCase())}
           onClick={() =>
             void act(async () => {
               const res = await api<{ backupNotice: string }>("DELETE", "/api/account", { confirmHandle: confirm });
-              alert(`Your account has been deleted. ${res.backupNotice}`);
-              await onAuthChange();
+              alert(`Your data has been deleted. ${res.backupNotice}`);
+              // Start clean: drop everything held in this page.
+              window.location.hash = "#today";
+              window.location.reload();
             })
           }
         >

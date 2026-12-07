@@ -27,6 +27,8 @@ export async function harness(overrides: Partial<Config> = {}): Promise<Harness>
     publicOrigin: ORIGIN,
     rpId: new URL(ORIGIN).hostname,
     rpName: "Growing Rose",
+    requireLogin: true,
+    keyDir: dir,
     port: 0,
     host: "127.0.0.1",
     dataDir: dir,

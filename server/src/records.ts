@@ -18,10 +18,59 @@ export const PeriodData = z
 
 export const FLOW = ["none", "spotting", "light", "medium", "heavy"] as const;
 
+/** Fixed vocabularies keep stored data consistent. Labels live in the web app. */
+export const SYMPTOMS = [
+  "cramps", "headache", "backache", "breast_tenderness", "bloating", "nausea", "fatigue", "acne",
+  "food_cravings", "poor_sleep", "diarrhea", "constipation", "dizziness", "pelvic_pain",
+] as const;
+export const MOODS = ["calm", "happy", "energetic", "sensitive", "irritable", "anxious", "sad", "low_energy"] as const;
+/** Cervical fluid, as commonly described in fertility-awareness education. */
+export const CERVICAL_FLUID = ["none_dry", "sticky", "creamy", "watery", "egg_white"] as const;
+export const OVULATION_TEST = ["negative", "faint", "positive"] as const;
+export const PREGNANCY_TEST = ["negative", "positive", "invalid"] as const;
+export const INTIMACY = ["protected", "unprotected", "not_specified"] as const;
+
+const Bbt = z
+  .object({
+    value: z.number().finite(),
+    unit: z.enum(["C", "F"]),
+    /** Time of the reading, HH:MM, 24-hour. */
+    time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+    /** Context that can affect a reading, in the user's words (for example "slept badly"). */
+    context: z.string().max(200).optional(),
+  })
+  .strict()
+  .refine((b) => (b.unit === "C" ? b.value >= 34 && b.value <= 42 : b.value >= 93 && b.value <= 108), {
+    message: "That temperature is outside the range a thermometer reading would normally be",
+    path: ["value"],
+  });
+
+const Weight = z
+  .object({ value: z.number().finite(), unit: z.enum(["kg", "lb"]) })
+  .strict()
+  .refine((w) => (w.unit === "kg" ? w.value >= 20 && w.value <= 400 : w.value >= 44 && w.value <= 880), {
+    message: "That weight is outside the expected range",
+    path: ["value"],
+  });
+
+const uniqueSet = <T extends z.ZodType>(item: T, max: number) =>
+  z.array(item).max(max).refine((a) => new Set(a).size === a.length, "Duplicate entries");
+
 export const DayLogData = z
   .object({
     date: isoDate,
     flow: z.enum(FLOW).optional(),
+    symptoms: uniqueSet(z.enum(SYMPTOMS), SYMPTOMS.length).optional(),
+    /** Overall pain, 0 (none) to 10 (worst). */
+    pain: z.number().int().min(0).max(10).optional(),
+    mood: uniqueSet(z.enum(MOODS), MOODS.length).optional(),
+    cervicalFluid: z.enum(CERVICAL_FLUID).optional(),
+    bbt: Bbt.optional(),
+    ovulationTest: z.enum(OVULATION_TEST).optional(),
+    pregnancyTest: z.enum(PREGNANCY_TEST).optional(),
+    medication: z.array(z.string().trim().min(1).max(60)).max(10).optional(),
+    intimacy: z.enum(INTIMACY).optional(),
+    weight: Weight.optional(),
     note: z.string().max(2000).optional(),
   })
   .strict();
@@ -34,9 +83,25 @@ export const CONTEXTS = [
   "perimenopause",
 ] as const;
 
+/** Which optional observations the person wants to see in the daily log. Everything is off unless chosen. */
+export const TRACKING_KEYS = [
+  "symptoms", "mood", "cervicalFluid", "bbt", "tests", "medication", "intimacy", "weight",
+] as const;
+
 export const SettingsData = z
   .object({
     context: z.enum(CONTEXTS),
+    tracking: z.object(Object.fromEntries(TRACKING_KEYS.map((k) => [k, z.boolean().optional()]))).strict().optional(),
+    /** Show the estimated ovulation and fertile window. Default on. */
+    showFertility: z.boolean().optional(),
+    /** Highlight the most likely days for the next period. Default on. */
+    showLikely: z.boolean().optional(),
+    /** Show a gentle in-app heads-up when the next period may be close. Default on. */
+    reminders: z.boolean().optional(),
+    /** First day of the week in the calendar: 0 = Sunday, 1 = Monday. */
+    weekStart: z.union([z.literal(0), z.literal(1)]).optional(),
+    bbtUnit: z.enum(["C", "F"]).optional(),
+    weightUnit: z.enum(["kg", "lb"]).optional(),
   })
   .strict();
 

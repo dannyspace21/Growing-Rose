@@ -453,3 +453,153 @@ table.history td {
 .danger-zone {
   border-color: #e6b8bb;
 }
+
+/* ---- calendar estimate layers (shape and outline as well as colour) ---- */
+:root {
+  --fertile: #1f6b66;
+  --fertile-soft: #e3f1ef;
+  --fertile-strong: #b7ddd8;
+  --likely-soft: #f6dde2;
+}
+.day.likely {
+  background: var(--likely-soft);
+}
+.day.fertile-possible {
+  background: var(--fertile-soft);
+}
+.day.fertile-likely {
+  background: var(--fertile-strong);
+}
+.day.ovulation {
+  border: 2px solid var(--fertile);
+  font-weight: 700;
+}
+.day .lh {
+  position: absolute;
+  top: 6%;
+  right: 12%;
+  font-size: 0.6rem;
+  line-height: 1;
+  color: var(--fertile);
+}
+.lh-key {
+  color: var(--fertile);
+  width: 1.1rem;
+  text-align: center;
+  font-size: 0.8rem;
+}
+.swatch.likely {
+  background: var(--likely-soft);
+  border: 2px dashed var(--period);
+}
+.swatch.fertile-possible {
+  background: var(--fertile-soft);
+  border: 2px solid var(--fertile-soft);
+  outline: 1px solid var(--border);
+}
+.swatch.fertile-likely {
+  background: var(--fertile-strong);
+}
+.swatch.ovulation {
+  border: 2px solid var(--fertile);
+}
+
+/* ---- day sheet extras ---- */
+dialog.sheet {
+  max-height: 92vh;
+  overflow-y: auto;
+}
+select {
+  font: inherit;
+  padding: 0.6rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  display: block;
+  margin-top: 0.25rem;
+}
+.chip-hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.chip.on .chip-hint {
+  color: #fff;
+}
+details summary {
+  cursor: pointer;
+  color: var(--rose);
+}
+details p {
+  margin-top: 0.5rem;
+}
+
+/* ---- insights charts ---- */
+.chart {
+  width: 100%;
+  height: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.chart text {
+  font-size: 11px;
+  fill: var(--muted);
+}
+.chart .axis {
+  stroke: var(--border);
+}
+.chart .line {
+  stroke: var(--rose);
+  stroke-width: 2;
+  fill: none;
+}
+.chart .pt {
+  fill: var(--rose);
+}
+.heat {
+  display: grid;
+  gap: 3px;
+  align-items: center;
+  font-size: 0.8rem;
+}
+.heat .cell {
+  aspect-ratio: 1;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+}
+.heat .cell.has {
+  background: var(--rose);
+  border-color: var(--rose);
+}
+.heat .cell.logged {
+  background: var(--blush);
+}
+.heat-label {
+  font-size: 0.8rem;
+  padding-right: 0.5rem;
+  white-space: nowrap;
+}
+.check-card {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+.check-card input {
+  width: auto;
+  margin-top: 0.3rem;
+}
+.stat {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.protect {
+  border-left: 4px solid var(--rose);
+}
+
+.calendar {
+  max-width: 34rem;
+  width: 100%;
+  margin-inline: auto;
+}

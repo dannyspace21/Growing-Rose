@@ -1,6 +1,6 @@
 # Growing Rose — implementation proposal (for product-owner review)
 
-Status: **Approved by the product owner on 6 Dec 2026** (decisions recorded in §1). Building starts with the Docker deployment (backend and web app); the iOS app follows.
+Status: **Approved by the product owner on 6 Dec 2026**, with changes on 7 Dec 2026 (D7–D9, recorded in §1). The Docker deployment (backend and web app) is built; the iOS app follows.
 
 Companion files:
 - `mockups/screens-lowfi.svg` (and `.png`): low-fidelity wireframes for Today, Calendar, Day log, Insights, and the screen inventory. Sample values are illustrative and not real data.
@@ -10,7 +10,7 @@ Phase numbering follows the brief: 1 Discovery and approval (this document), 2 M
 
 ## 1. Decisions needed from the product owner
 
-These choices change the architecture, so they were not assumed. **Product-owner decisions (6 Dec 2026):** D1 = (a) now, designed so (b) can be added later; D2–D4 as recommended; D5 as recommended, reviewer still to be named; D6 decided.
+These choices change the architecture, so they were not assumed. **Product-owner decisions (6–7 Dec 2026):** D1 = (a) now, designed so (b) can be added later; D2–D4 as recommended; D5 as recommended, reviewer still to be named; D6 decided.
 
 | # | Decision | Options | Recommendation |
 |---|---|---|---|
@@ -20,6 +20,9 @@ These choices change the architecture, so they were not assumed. **Product-owner
 | D4 | Supported populations at launch | Adult cycles only, or also postpartum/breastfeeding, hormonal contraception, perimenopause | Launch with adult cycles only. The others need their own evidence and review. Until then, if a user says one of these applies (an optional onboarding and settings question), the app still records their logs but shows no predictions, and explains why. |
 | D5 | Clinical reviewer | Who reviews content and algorithms | Name a qualified reproductive-health clinician (for example, an OB-GYN). Their review is required before any release (see §6). |
 | D6 | Brand name and icon | Name is fixed by the brief. | **Decided:** `icon/growing-rose-icon.svg` is the working icon; a final icon is a later design task. |
+| D7 | Ovulation and fertile-window estimate before clinical review | Wait for review, or show a clearly labelled estimate sooner | **Decided (7 Dec 2026): show it sooner.** Always labelled as an estimate, as a wide "possible" range plus a narrower "most likely" range, with the method one tap away, never as confirmation, never as a "safe day", and not contraception. Parameters and sources: `docs/medical/evidence-register.md`. The clinical reviewer checks these first. Users can hide it in Settings. |
+| D8 | Sign-in | Required for everyone, or optional | **Decided (7 Dec 2026): optional.** The app works straight away with no account. Passkey sign-in can be turned on in Settings (it needs an HTTPS address) and off again. While it is off, anyone who can reach the address can open the app, so the guide recommends a private network (Tailscale). |
+| D9 | Scope of the Docker release | MVP only, or phase 3 tracking too | **Decided (7 Dec 2026): everything in the brief that fits a self-hosted web app.** Symptoms, mood, cervical fluid, BBT, ovulation and pregnancy tests, medication, intimacy, weight and notes, with charts and customisable tracking. Not yet: push notifications, the iOS app, and clinical review. |
 
 ## 2. Recommended architecture and stack
 
@@ -73,12 +76,11 @@ Principle: one domain model, one cycle-estimation library, two clients, one back
 
 ### 2.6 Docker deployment
 
-- `docker-compose.yml` with two services: `app` (Node, serves the built web app and the API) and `tailscale` (sidecar that gives the app a private HTTPS address on the owner's tailnet). The SQLite file lives in a `data` volume; encrypted backups go to a separate `backups` folder that can point at another disk.
-- Images run as non-root with a read-only root filesystem, all Linux capabilities dropped, and `no-new-privileges`. Base images and dependencies are pinned. The image builds on both amd64 and arm64, so it suits the UGREEN DH2300 whichever CPU it has.
-- Health check endpoint. Backups are encrypted with a key kept outside the container.
-- **TLS on a home NAS (decided: Tailscale).** The app is reachable only from devices signed in to the owner's tailnet. Tailscale issues a real HTTPS certificate for the `*.ts.net` name, so no port is opened on the router and no device needs a custom certificate authority. Step-by-step guide: `docs/deploy/nas-tailscale.md`.
-  - Other setups (a public domain with Caddy, or a local certificate authority) remain possible later but are not documented for the MVP.
-  Plain HTTP is not supported, because passkeys and secure cookies require HTTPS.
+- **Simple install (default):** `docker-compose.yml` runs one container. `docker compose up -d` is the whole install. The app is then at `http://<NAS address>:8080`, with no account and no setup file. The SQLite file lives in a `data` volume, encrypted backups in a `backups` volume or folder, and the encryption keys, generated on first start, in a separate `keys` volume.
+- **Private HTTPS (optional):** `docker-compose.tailscale.yml` adds a Tailscale sidecar so the app has a private HTTPS address on the owner's tailnet. This is needed for passkey sign-in. It uses the same volumes, so switching keeps the data.
+- Images run as non-root with a read-only root filesystem, all Linux capabilities dropped, and `no-new-privileges`. Base images and dependencies are pinned. The image builds for amd64 and arm64. The target NAS (UGREEN DH2300) has an 8-core Rockchip ARM CPU, so it runs the arm64 image.
+- Health check endpoint. Backups are encrypted with a separate key kept in its own volume.
+- **TLS (decided: Tailscale, optional).** Tailscale issues a real HTTPS certificate for the `*.ts.net` name, so no port is opened on the router and no device needs a custom certificate authority. Passkeys need HTTPS (or localhost), so sign-in is only offered on such an address. Guide: `docs/deploy/nas.md`.
 - **Not covered by Docker:** the iOS binary. Section 5 covers signing, TestFlight, and App Store distribution.
 
 ### 2.7 Key management

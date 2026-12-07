@@ -1,11 +1,23 @@
-import { readFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
 import path from "node:path";
 
 export interface Config {
-  /** Full origin users open, e.g. https://growing-rose.example-tailnet.ts.net */
-  publicOrigin: string;
-  /** WebAuthn relying-party ID: the origin's host name. */
-  rpId: string;
+  /**
+   * Full origin users open, e.g. https://growing-rose.example-tailnet.ts.net.
+   * Null when not configured: the server then accepts requests from whatever
+   * address it is opened at (same-origin only).
+   */
+  publicOrigin: string | null;
+  /** WebAuthn relying-party ID: the origin's host name. Null when publicOrigin is not set. */
+  rpId: string | null;
+  /**
+   * False (default): no sign-in is needed until the owner turns on passkey protection in Settings.
+   * True: the first visit must create a passkey account (for servers reachable by others).
+   */
+  requireLogin: boolean;
+  /** Where automatically generated keys are kept (a separate volume from the data and the backups). */
+  keyDir: string;
   rpName: string;
   port: number;
   host: string;
@@ -21,9 +33,33 @@ export interface Config {
   webDir: string | null;
 }
 
-/** Reads a 32-byte key, base64-encoded, from a file (Docker secret) or an env var. */
-export function loadKey(name: string, file: string | undefined, inline: string | undefined): Buffer {
-  const raw = file ? readFileSync(file, "utf8").trim() : inline?.trim();
+/**
+ * Finds a 32-byte key, base64-encoded: from a file (Docker secret), an environment
+ * variable, or, if neither is given, a key file in keyDir that is created on first
+ * start. Keeping generated keys in their own folder means a copy of the data or
+ * backups alone cannot be read.
+ */
+export function loadKey(
+  name: string,
+  file: string | undefined,
+  inline: string | undefined,
+  generated?: { dir: string; fileName: string },
+): Buffer {
+  let raw = file ? readFileSync(file, "utf8").trim() : inline?.trim();
+  if (!raw && generated) {
+    const target = path.join(generated.dir, generated.fileName);
+    if (!existsSync(target)) {
+      try {
+        mkdirSync(generated.dir, { recursive: true });
+        writeFileSync(target, randomBytes(32).toString("base64") + "\n", { mode: 0o600, flag: "wx" });
+        chmodSync(target, 0o600);
+        console.log(`Created a new ${name} in ${target}. Keep a copy of it somewhere safe (see the setup guide).`);
+      } catch (err) {
+        throw new Error(`Could not create ${name} in ${generated.dir}: ${(err as Error).message}`);
+      }
+    }
+    raw = readFileSync(target, "utf8").trim();
+  }
   if (!raw) {
     throw new Error(
       `${name} is not set. Provide ${name}_FILE (a Docker secret) or ${name}. ` +
@@ -36,21 +72,23 @@ export function loadKey(name: string, file: string | undefined, inline: string |
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
-  const publicOrigin = env.PUBLIC_ORIGIN;
-  if (!publicOrigin) {
-    throw new Error("PUBLIC_ORIGIN is not set, e.g. https://growing-rose.your-tailnet.ts.net");
+  let url: URL | null = null;
+  if (env.PUBLIC_ORIGIN) {
+    url = new URL(env.PUBLIC_ORIGIN);
+    if (url.protocol !== "https:" && url.hostname !== "localhost") {
+      throw new Error("PUBLIC_ORIGIN must use https (http is only allowed for localhost testing).");
+    }
   }
-  const url = new URL(publicOrigin);
-  if (url.protocol !== "https:" && url.hostname !== "localhost") {
-    throw new Error("PUBLIC_ORIGIN must use https (http is only allowed for localhost testing).");
-  }
-  const dataKey = loadKey("DATA_KEY", env.DATA_KEY_FILE, env.DATA_KEY);
-  const backupKey = loadKey("BACKUP_KEY", env.BACKUP_KEY_FILE, env.BACKUP_KEY);
+  const keyDir = env.KEY_DIR ?? "/keys";
+  const dataKey = loadKey("DATA_KEY", env.DATA_KEY_FILE, env.DATA_KEY, { dir: keyDir, fileName: "data_key" });
+  const backupKey = loadKey("BACKUP_KEY", env.BACKUP_KEY_FILE, env.BACKUP_KEY, { dir: keyDir, fileName: "backup_key" });
   if (dataKey.equals(backupKey)) throw new Error("DATA_KEY and BACKUP_KEY must be different keys.");
   const dataDir = env.DATA_DIR ?? "/data";
   return {
-    publicOrigin: url.origin,
-    rpId: url.hostname,
+    publicOrigin: url ? url.origin : null,
+    rpId: url ? url.hostname : null,
+    requireLogin: env.REQUIRE_LOGIN === "true",
+    keyDir,
     rpName: "Growing Rose",
     port: Number(env.PORT ?? 8080),
     host: env.HOST ?? "0.0.0.0",
