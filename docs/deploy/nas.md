@@ -17,10 +17,10 @@ sudo docker compose up -d
 The first run builds the app on the NAS. Expect several minutes, and up to ten or more on a NAS. When it finishes, open this in a browser on any device on your home network:
 
 ```
-http://<your NAS's address>:8080
+http://<your NAS's address>:8081
 ```
 
-You'll find the NAS's address in its settings or on your router, for example `http://192.168.1.50:8080`. That's it: you're in, and you can start logging. Add it to your phone's home screen from the browser's share menu to use it like an app.
+You'll find the NAS's address in its settings or on your router, for example `http://192.168.1.50:8081`. That's it: you're in, and you can start logging. Add it to your phone's home screen from the browser's share menu to use it like an app.
 
 No `git` on the NAS? On your computer, download the repository as a ZIP from GitHub (green **Code** button → **Download ZIP**), copy the folder to the NAS, and run the last command inside it.
 
@@ -38,7 +38,7 @@ sudo docker compose exec growing-rose node server/dist/cli.js show-keys
 
 ## 3. Who can open it?
 
-By default there is **no sign-in**: anyone who can reach that address can open the app and see your data. That's fine on a home network where you trust everyone connected, but don't expose port 8080 to the internet.
+By default there is **no sign-in**: anyone who can reach that address can open the app and see your data. That's fine on a home network where you trust everyone connected, but don't expose port 8081 to the internet.
 
 Two ways to make it private, both optional:
 
@@ -110,8 +110,8 @@ From then on, use `-f docker-compose.tailscale.yml` with every `docker compose` 
 
 | Problem | What to try |
 | --- | --- |
-| The page doesn't load | Check the container: `sudo docker compose ps`, then `sudo docker compose logs growing-rose`. Make sure you use `http://` and port `8080`. |
-| Port 8080 is already used | Put `PORT=8081` in `.env` and run `sudo docker compose up -d` again. |
+| The page doesn't load | Check the container: `sudo docker compose ps`, then `sudo docker compose logs growing-rose`. Make sure you use `http://` and port `8081`. |
+| Port 8081 is already used | Put `PORT=8082` (or any free port) in `.env` and run `sudo docker compose up -d` again. |
 | "Passkeys need a secure (HTTPS) address" | Normal on the plain address. Use the Tailscale setup (section 6). |
 | Error about the `keys` folder when starting | Run `sudo docker compose down` and `sudo docker compose up -d`. If you set `BACKUP_PATH`, that folder must be owned by user 1000. |
 | The build is slow | Normal on a NAS the first time. Later updates are faster. |
