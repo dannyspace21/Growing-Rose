@@ -154,6 +154,8 @@ export function useStore(): Store {
         await load();
       } else if (err instanceof ApiError && err.status === 400) {
         setNotice(err.message);
+      } else if (err instanceof ApiError) {
+        setNotice(`Could not save (the server answered ${err.status}${err.code ? `: ${err.code}` : ""}). Please reload the page and try again.`);
       } else {
         setNotice("Could not save. Check your connection and try again.");
       }

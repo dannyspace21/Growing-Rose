@@ -31,11 +31,18 @@ const SECURITY_HEADERS: Record<string, string> = {
  * Cross-site request protection. With a configured address, the request must come from it.
  * Otherwise it must come from the same host the browser asked for.
  */
-export function originAllowed(origin: string | undefined, host: string | undefined, publicOrigin: string | null): boolean {
+export function originAllowed(
+  origin: string | undefined,
+  host: string | undefined,
+  publicOrigin: string | null,
+  forwardedHost?: string,
+): boolean {
   if (!origin) return false;
   if (publicOrigin) return origin === publicOrigin;
   try {
-    return !!host && new URL(origin).host === host;
+    // Behind a reverse proxy the address people type may arrive as X-Forwarded-Host.
+    const h = new URL(origin).host;
+    return (!!host && h === host) || (!!forwardedHost && h === forwardedHost.split(",")[0]!.trim());
   } catch {
     return false;
   }
@@ -82,7 +89,7 @@ export async function buildApp(config: Config, db: DB, options: AppOptions = {})
   app.addHook("onRequest", async (req, reply) => {
     // Cross-site request protection: unsafe API calls must come from our own origin.
     if (req.url.startsWith("/api/") && !SAFE_METHODS.has(req.method)) {
-      if (!originAllowed(req.headers.origin, req.headers.host, config.publicOrigin)) {
+      if (!originAllowed(req.headers.origin, req.headers.host, config.publicOrigin, req.headers["x-forwarded-host"] as string | undefined)) {
         return reply.code(403).send({ error: "bad_origin", message: "Request blocked" });
       }
     }
