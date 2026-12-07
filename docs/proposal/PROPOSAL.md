@@ -1,4 +1,6 @@
-# Growing Rose — implementation proposal (for product-owner review)
+# Red Mist — implementation proposal (for product-owner review)
+
+> **Naming (D10):** the product owner renamed the app from "Growing Rose" to **Red Mist** and keeps the rose icon. Issue #1 and the repository still say Growing Rose. Internal identifiers (repository, Docker service/volume names, database and backup file names, cookie, export format) keep `growing-rose` so existing installs keep their data.
 
 Status: **Approved by the product owner on 6 Dec 2026**, with changes on 7 Dec 2026 (D7–D9, recorded in §1). The Docker deployment (backend and web app) is built; the iOS app follows.
 

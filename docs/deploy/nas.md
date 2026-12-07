@@ -1,4 +1,4 @@
-# Install Growing Rose on your NAS
+# Install Red Mist on your NAS
 
 Written for the UGREEN DH2300 (an 8-core Rockchip ARM chip). It works the same on any NAS or computer that runs Docker. The image builds for both ARM and Intel/AMD, so you don't have to pick.
 
@@ -77,13 +77,23 @@ This replaces the current data. First it saves the current data as a new backup,
 
 ## 5. Update
 
+**From the app (easiest):** open **Settings → Updates** and press **Check for updates**. If there is a new version, press **Update now**. The new version is built while Red Mist keeps running, then it restarts for about a minute and the page reloads. Your data is kept, and database upgrades run automatically after a fresh backup. If the build fails, the old version keeps running.
+
+This works through a small helper container called `updater`, started by `docker compose up -d` together with the app. To be clear about what it is:
+
+- It contacts GitHub only when you press **Check**. Red Mist never updates by itself.
+- It has access to Docker on the NAS (it needs that to rebuild the app), and to the project folder. Only an admin of the app can use it. It does not see your data or keys.
+- Don't want it? Run `sudo docker compose rm -sf updater`, or delete the `updater` service from `docker-compose.yml`. The app works the same, and you can update from a terminal instead.
+
+**From a terminal:**
+
 ```sh
 cd Growing-Rose
 git pull
 sudo docker compose up -d --build
 ```
 
-Your data is kept. Database upgrades run automatically after a fresh backup.
+If you installed before the in-app updater existed, run the terminal commands once to get it.
 
 ## 6. Private HTTPS from anywhere with Tailscale (optional)
 

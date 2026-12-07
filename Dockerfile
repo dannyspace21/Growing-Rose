@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Growing Rose: backend API + web app in one image. Multi-arch (amd64 and arm64).
+# Red Mist: backend API + web app in one image. Multi-arch (amd64 and arm64).
 
 # ---- build and test ----
 FROM node:22.23.5-bookworm-slim AS build
@@ -39,10 +39,10 @@ ENV NODE_ENV=production \
     PORT=8080
 WORKDIR /app
 COPY --from=build /out /app
-RUN mkdir -p /data /backups /keys && chown node:node /data /backups /keys && chmod 700 /keys
+RUN mkdir -p /data /backups /keys /updates && chown node:node /data /backups /keys /updates && chmod 700 /keys
 USER node
 EXPOSE 8080
-VOLUME ["/data", "/backups", "/keys"]
+VOLUME ["/data", "/backups", "/keys", "/updates"]
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
 CMD ["node", "server/dist/index.js"]

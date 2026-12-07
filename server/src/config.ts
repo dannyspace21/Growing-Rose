@@ -18,6 +18,8 @@ export interface Config {
   requireLogin: boolean;
   /** Where automatically generated keys are kept (a separate volume from the data and the backups). */
   keyDir: string;
+  /** Shared folder where the app and the updater container leave each other requests and status. */
+  updatesDir: string;
   rpName: string;
   port: number;
   host: string;
@@ -89,7 +91,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     rpId: url ? url.hostname : null,
     requireLogin: env.REQUIRE_LOGIN === "true",
     keyDir,
-    rpName: "Growing Rose",
+    updatesDir: env.UPDATES_DIR ?? "/updates",
+    rpName: "Red Mist",
     port: Number(env.PORT ?? 8080),
     host: env.HOST ?? "0.0.0.0",
     dataDir,

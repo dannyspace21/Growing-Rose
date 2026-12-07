@@ -1,11 +1,11 @@
-// End-to-end smoke test against a running Growing Rose server.
+// End-to-end smoke test against a running Red Mist server.
 // Uses Chromium's virtual WebAuthn authenticator, so passkey flows run for real.
-// Usage: BASE_URL=http://localhost:8080 SHOTS=./shots node e2e/smoke.cjs
+// Usage: BASE_URL=http://localhost:8081 SHOTS=./shots node e2e/smoke.cjs
 // Needs Playwright installed (npm i -g playwright && npx playwright install chromium).
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 
-const BASE = process.env.BASE_URL ?? "http://localhost:8080";
+const BASE = process.env.BASE_URL ?? "http://localhost:8081";
 const SHOTS = process.env.SHOTS;
 
 function isoLocal(offsetDays) {

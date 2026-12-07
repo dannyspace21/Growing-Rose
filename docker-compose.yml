@@ -1,4 +1,4 @@
-# Growing Rose: the simple way to run it. Start with:   docker compose up -d
+# Red Mist: the simple way to run it. Start with:   docker compose up -d
 # Then open  http://<your-NAS-address>:8081  in a browser. No account, no setup file.
 # Guide: docs/deploy/nas.md   (private HTTPS from anywhere: docker-compose.tailscale.yml)
 name: growing-rose
@@ -23,6 +23,7 @@ services:
       - data:/data # your records, encrypted
       - keys:/keys # the encryption keys, made on first start, kept apart from data and backups
       - ${BACKUP_PATH:-backups}:/backups # encrypted daily backups
+      - updates:/updates # how the app talks to the updater
     read_only: true
     tmpfs:
       - /tmp
@@ -31,7 +32,29 @@ services:
     security_opt:
       - no-new-privileges:true
 
+  # Lets Settings > Updates check for and install new versions. To rebuild the app it needs access
+  # to Docker on this machine, which is powerful. It only runs the fixed steps in updater/updater.sh,
+  # and only when someone presses a button in Settings. It does not mount your data, keys or backups.
+  # Prefer to update by hand? Delete this service (and the `updates` lines); everything else works the same.
+  updater:
+    build: ./updater
+    image: growing-rose-updater:latest
+    container_name: growing-rose-updater
+    restart: unless-stopped
+    environment:
+      COMPOSE_FILE_NAME: docker-compose.yml
+    volumes:
+      - ./:/project
+      - updates:/updates
+      - /var/run/docker.sock:/var/run/docker.sock
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
 volumes:
   data:
   keys:
   backups:
+  updates:

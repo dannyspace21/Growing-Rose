@@ -1,9 +1,9 @@
-// Takes the README screenshots from a running, EMPTY Growing Rose server using made-up data.
-// Usage: BASE_URL=http://localhost:8080 OUT=docs/screenshots node e2e/screenshots.cjs
+// Takes the README screenshots from a running, EMPTY Red Mist server using made-up data.
+// Usage: BASE_URL=http://localhost:8081 OUT=docs/screenshots node e2e/screenshots.cjs
 const { chromium } = require("playwright");
 const crypto = require("node:crypto");
 
-const BASE = process.env.BASE_URL ?? "http://localhost:8080";
+const BASE = process.env.BASE_URL ?? "http://localhost:8081";
 const OUT = process.env.OUT ?? "docs/screenshots";
 
 const pad = (n) => String(n).padStart(2, "0");

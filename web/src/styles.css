@@ -1,4 +1,4 @@
-/* Growing Rose: calm rose palette. Text colours meet WCAG AA contrast on their backgrounds. */
+/* Red Mist: calm rose palette. Text colours meet WCAG AA contrast on their backgrounds. */
 :root {
   --bg: #fbf6f5;
   --surface: #ffffff;
@@ -602,4 +602,13 @@ details p {
   max-width: 34rem;
   width: 100%;
   margin-inline: auto;
+}
+
+pre.code {
+  background: var(--blush);
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  margin: 0;
+  overflow-x: auto;
+  font-size: 0.9rem;
 }

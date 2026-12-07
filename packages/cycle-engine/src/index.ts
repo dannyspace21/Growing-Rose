@@ -1,5 +1,5 @@
 /**
- * Growing Rose cycle engine.
+ * Red Mist cycle engine.
  *
  * Pure functions over the user's own recorded period start/end dates.
  * It never generates observations, never assumes a 28-day cycle or day-14
