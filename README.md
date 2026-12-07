@@ -53,7 +53,7 @@ cd Growing-Rose
 sudo docker compose up -d
 ```
 
-Then open `http://<your NAS's address>:8080`. The step-by-step guide, including backups, restoring, updating and private access from anywhere with Tailscale, is in [`docs/deploy/nas.md`](docs/deploy/nas.md).
+Then open `http://<your NAS's address>:8081`. The step-by-step guide, including backups, restoring, updating and private access from anywhere with Tailscale, is in [`docs/deploy/nas.md`](docs/deploy/nas.md).
 
 ## Status
 
