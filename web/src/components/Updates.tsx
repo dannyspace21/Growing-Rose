@@ -16,7 +16,7 @@ interface Info {
 }
 
 const UPDATING_KEY = "gr-updating";
-const MANUAL = "cd Growing-Rose\ngit pull\nsudo docker compose up -d --build";
+const MANUAL = "cd red-mist\ngit pull\nsudo docker compose up -d --build";
 
 /** Check for and install a new version. Nothing happens unless a button is pressed. */
 export function Updates({ isAdmin }: { isAdmin: boolean }) {
