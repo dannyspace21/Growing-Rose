@@ -1,0 +1,700 @@
+{
+  "format": "growing-rose-cycle-vectors",
+  "version": 1,
+  "note": "Synthetic test cases written for this project. They are not patient data and have not been clinically reviewed. Expected values follow docs/proposal/PROPOSAL.md section 6.3.",
+  "vectors": [
+    {
+      "name": "no-periods",
+      "synthetic": true,
+      "description": "No periods logged: no cycle day and no estimate.",
+      "input": {
+        "periods": [],
+        "today": "2026-03-01"
+      },
+      "expected": {
+        "cycleDay": null,
+        "cycleLengths": [],
+        "prediction": {
+          "status": "none",
+          "reason": "no_periods",
+          "completedCycles": 0
+        },
+        "fertility": {
+          "status": "unavailable",
+          "reason": "no_periods"
+        }
+      }
+    },
+    {
+      "name": "one-period",
+      "synthetic": true,
+      "description": "One period: cycle day only; not enough history for an estimate.",
+      "input": {
+        "periods": [
+          {
+            "start": "2026-03-01",
+            "end": "2026-03-05"
+          }
+        ],
+        "today": "2026-03-03"
+      },
+      "expected": {
+        "cycleDay": 3,
+        "inPeriodToday": true,
+        "cycleLengths": [],
+        "prediction": {
+          "status": "none",
+          "reason": "insufficient_history",
+          "completedCycles": 0,
+          "needed": 3
+        },
+        "fertility": {
+          "status": "unavailable",
+          "reason": "insufficient_history"
+        }
+      }
+    },
+    {
+      "name": "two-completed-cycles",
+      "synthetic": true,
+      "description": "Two completed cycles is below the threshold of three: abstain.",
+      "input": {
+        "periods": [
+          {
+            "start": "2026-01-01"
+          },
+          {
+            "start": "2026-01-29"
+          },
+          {
+            "start": "2026-02-26"
+          }
+        ],
+        "today": "2026-03-01"
+      },
+      "expected": {
+        "cycleDay": 4,
+        "cycleLengths": [
+          28,
+          28
+        ],
+        "prediction": {
+          "status": "none",
+          "reason": "insufficient_history",
+          "completedCycles": 2,
+          "needed": 3
+        },
+        "fertility": {
+          "status": "unavailable",
+          "reason": "insufficient_history"
+        }
+      }
+    },
+    {
+      "name": "three-equal-cycles",
+      "synthetic": true,
+      "description": "Three completed 28-day cycles: the range collapses to one day because the user's own cycles were equal, not because 28 days is assumed.",
+      "input": {
+        "periods": [
+          {
+            "start": "2026-01-01",
+            "end": "2026-01-05"
+          },
+          {
+            "start": "2026-01-29",
+            "end": "2026-02-02"
+          },
+          {
+            "start": "2026-02-26",
+            "end": "2026-03-02"
+          },
+          {
+            "start": "2026-03-26",
+            "end": null
+          }
+        ],
+        "today": "2026-04-01"
+      },
+      "expected": {
+        "cycleDay": 7,
+        "inPeriodToday": false,
+        "cycleLengths": [
+          28,
+          28,
+          28
+        ],
+        "periodLengths": [
+          5,
+          5,
+          5
+        ],
+        "prediction": {
+          "status": "estimate",
+          "earliestStart": "2026-04-23",
+          "latestStart": "2026-04-23",
+          "basis": {
+            "cyclesUsed": 3,
+            "shortestCycle": 28,
+            "longestCycle": 28
+          },
+          "pastEstimate": false,
+          "likelyStart": "2026-04-23",
+          "likelyEnd": "2026-04-23"
+        },
+        "fertility": {
+          "status": "estimate",
+          "ovulation": {
+            "possible": {
+              "start": "2026-04-07",
+              "end": "2026-04-13"
+            },
+            "likely": {
+              "start": "2026-04-09",
+              "end": "2026-04-11"
+            }
+          },
+          "fertileWindow": {
+            "possible": {
+              "start": "2026-04-02",
+              "end": "2026-04-13"
+            },
+            "likely": {
+              "start": "2026-04-04",
+              "end": "2026-04-11"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "varied-cycles-mockup-sample",
+      "synthetic": true,
+      "description": "The illustrative sample used in the wireframes: cycles of 28, 31, 26 and 30 days.",
+      "input": {
+        "periods": [
+          {
+            "start": "2026-08-08",
+            "end": "2026-08-12"
+          },
+          {
+            "start": "2026-09-05",
+            "end": "2026-09-08"
+          },
+          {
+            "start": "2026-10-06",
+            "end": "2026-10-11"
+          },
+          {
+            "start": "2026-11-01",
+            "end": "2026-11-05"
+          },
+          {
+            "start": "2026-12-01",
+            "end": "2026-12-05"
+          }
+        ],
+        "today": "2026-12-06"
+      },
+      "expected": {
+        "cycleDay": 6,
+        "inPeriodToday": false,
+        "cycleLengths": [
+          28,
+          31,
+          26,
+          30
+        ],
+        "periodLengths": [
+          5,
+          4,
+          6,
+          5
+        ],
+        "prediction": {
+          "status": "estimate",
+          "earliestStart": "2026-12-27",
+          "latestStart": "2027-01-01",
+          "basis": {
+            "cyclesUsed": 4,
+            "shortestCycle": 26,
+            "longestCycle": 31
+          },
+          "pastEstimate": false,
+          "likelyStart": "2026-12-29",
+          "likelyEnd": "2026-12-31"
+        },
+        "fertility": {
+          "status": "estimate",
+          "ovulation": {
+            "possible": {
+              "start": "2026-12-11",
+              "end": "2026-12-22"
+            },
+            "likely": {
+              "start": "2026-12-15",
+              "end": "2026-12-19"
+            }
+          },
+          "fertileWindow": {
+            "possible": {
+              "start": "2026-12-06",
+              "end": "2026-12-22"
+            },
+            "likely": {
+              "start": "2026-12-10",
+              "end": "2026-12-19"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "window-uses-recent-six",
+      "synthetic": true,
+      "description": "Eight completed cycles: only the six most recent are used, so older 40-day cycles drop out.",
+      "input": {
+        "periods": [
+          {
+            "start": "2025-01-01"
+          },
+          {
+            "start": "2025-02-10"
+          },
+          {
+            "start": "2025-03-22"
+          },
+          {
+            "start": "2025-04-19"
+          },
+          {
+            "start": "2025-05-18"
+          },
+          {
+            "start": "2025-06-14"
+          },
+          {
+            "start": "2025-07-14"
+          },
+          {
+            "start": "2025-08-11"
+          },
+          {
+            "start": "2025-09-09"
+          }
+        ],
+        "today": "2025-09-15"
+      },
+      "expected": {
+        "cycleDay": 7,
+        "cycleLengths": [
+          40,
+          40,
+          28,
+          29,
+          27,
+          30,
+          28,
+          29
+        ],
+        "prediction": {
+          "status": "estimate",
+          "earliestStart": "2025-10-06",
+          "latestStart": "2025-10-09",
+          "basis": {
+            "cyclesUsed": 6,
+            "shortestCycle": 27,
+            "longestCycle": 30
+          },
+          "pastEstimate": false
+        },
+        "fertility": {
+          "status": "estimate"
+        }
+      }
+    },
+    {
+      "name": "long-cycles",
+      "synthetic": true,
+      "description": "Long cycles (35 to 38 days) are used as recorded; nothing is pulled toward 28.",
+      "input": {
+        "periods": [
+          {
+            "start": "2026-01-05"
+          },
+          {
+            "start": "2026-02-09"
+          },
+          {
+            "start": "2026-03-19"
+          },
+          {
+            "start": "2026-04-24"
+          }
+        ],
+        "today": "2026-05-01"
+      },
+      "expected": {
+        "cycleDay": 8,
+        "cycleLengths": [
+          35,
+          38,
+          36
+        ],
+        "prediction": {
+          "status": "estimate",
+          "earliestStart": "2026-05-29",
+          "latestStart": "2026-06-01",
+          "basis": {
+            "cyclesUsed": 3,
+            "shortestCycle": 35,
+            "longestCycle": 38
+          },
+          "pastEstimate": false
+        },
+        "fertility": {
+          "status": "estimate"
+        }
+      }
+    },
+    {
+      "name": "short-cycles",
+      "synthetic": true,
+      "description": "Short cycles (21 to 23 days) are used as recorded.",
+      "input": {
+        "periods": [
+          {
+            "start": "2026-03-02"
+          },
+          {
+            "start": "2026-03-24"
+          },
+          {
+            "start": "2026-04-16"
+          },
+          {
+            "start": "2026-05-07"
+          }
+        ],
+        "today": "2026-05-10"
+      },
+      "expected": {
+        "cycleDay": 4,
+        "cycleLengths": [
+          22,
+          23,
+          21
+        ],
+        "prediction": {
+          "status": "estimate",
+          "earliestStart": "2026-05-28",
+          "latestStart": "2026-05-30",
+          "basis": {
+            "cyclesUsed": 3,
+            "shortestCycle": 21,
+            "longestCycle": 23
+          },
+          "pastEstimate": false
+        },
+        "fertility": {
+          "status": "estimate"
+        }
+      }
+    },
+    {
+      "name": "unsupported-context",
+      "synthetic": true,
+      "description": "User reports hormonal contraception: history is still shown, but no estimate is made (proposal D4).",
+      "input": {
+        "periods": [
+          {
+            "start": "2026-01-01",
+            "end": "2026-01-05"
+          },
+          {
+            "start": "2026-01-29",
+            "end": "2026-02-02"
+          },
+          {
+            "start": "2026-02-26",
+            "end": "2026-03-02"
+          },
+          {
+            "start": "2026-03-26",
+            "end": null
+          }
+        ],
+        "today": "2026-04-01",
+        "context": "hormonal_contraception"
+      },
+      "expected": {
+        "cycleDay": 7,
+        "cycleLengths": [
+          28,
+          28,
+          28
+        ],
+        "prediction": {
+          "status": "none",
+          "reason": "unsupported_context",
+          "completedCycles": 3
+        },
+        "fertility": {
+          "status": "unavailable",
+          "reason": "unsupported_context"
+        }
+      }
+    },
+    {
+      "name": "past-estimate",
+      "synthetic": true,
+      "description": "Today is after the estimated range and no newer period is logged: flagged, without any inference about why.",
+      "input": {
+        "periods": [
+          {
+            "start": "2026-01-01",
+            "end": "2026-01-05"
+          },
+          {
+            "start": "2026-01-29",
+            "end": "2026-02-02"
+          },
+          {
+            "start": "2026-02-26",
+            "end": "2026-03-02"
+          },
+          {
+            "start": "2026-03-26",
+            "end": null
+          }
+        ],
+        "today": "2026-04-30"
+      },
+      "expected": {
+        "cycleDay": 36,
+        "cycleLengths": [
+          28,
+          28,
+          28
+        ],
+        "prediction": {
+          "status": "estimate",
+          "earliestStart": "2026-04-23",
+          "latestStart": "2026-04-23",
+          "basis": {
+            "cyclesUsed": 3,
+            "shortestCycle": 28,
+            "longestCycle": 28
+          },
+          "pastEstimate": true
+        },
+        "fertility": {
+          "status": "unavailable",
+          "reason": "period_overdue"
+        }
+      }
+    },
+    {
+      "name": "leap-year-and-year-boundary",
+      "synthetic": true,
+      "description": "Cycles crossing a year boundary and 29 February 2028.",
+      "input": {
+        "periods": [
+          {
+            "start": "2027-12-20"
+          },
+          {
+            "start": "2028-01-19"
+          },
+          {
+            "start": "2028-02-18"
+          },
+          {
+            "start": "2028-03-19"
+          }
+        ],
+        "today": "2028-03-20"
+      },
+      "expected": {
+        "cycleDay": 2,
+        "cycleLengths": [
+          30,
+          30,
+          30
+        ],
+        "prediction": {
+          "status": "estimate",
+          "earliestStart": "2028-04-18",
+          "latestStart": "2028-04-18",
+          "basis": {
+            "cyclesUsed": 3,
+            "shortestCycle": 30,
+            "longestCycle": 30
+          },
+          "pastEstimate": false
+        },
+        "fertility": {
+          "status": "estimate"
+        }
+      }
+    },
+    {
+      "name": "future-period-ignored",
+      "synthetic": true,
+      "description": "A period entered with a future start date is ignored until that date.",
+      "input": {
+        "periods": [
+          {
+            "start": "2026-01-01",
+            "end": "2026-01-05"
+          },
+          {
+            "start": "2026-01-29",
+            "end": "2026-02-02"
+          },
+          {
+            "start": "2026-02-26",
+            "end": "2026-03-02"
+          },
+          {
+            "start": "2026-03-26",
+            "end": null
+          },
+          {
+            "start": "2026-05-01"
+          }
+        ],
+        "today": "2026-04-01"
+      },
+      "expected": {
+        "cycleDay": 7,
+        "cycleLengths": [
+          28,
+          28,
+          28
+        ],
+        "warnings": [
+          "future_periods_ignored"
+        ],
+        "prediction": {
+          "status": "estimate",
+          "earliestStart": "2026-04-23",
+          "latestStart": "2026-04-23",
+          "basis": {
+            "cyclesUsed": 3,
+            "shortestCycle": 28,
+            "longestCycle": 28
+          },
+          "pastEstimate": false
+        },
+        "fertility": {
+          "status": "estimate"
+        }
+      }
+    },
+    {
+      "name": "duplicate-start-ignored",
+      "synthetic": true,
+      "description": "Two entries with the same start date count once.",
+      "input": {
+        "periods": [
+          {
+            "start": "2026-01-01",
+            "end": "2026-01-05"
+          },
+          {
+            "start": "2026-01-29",
+            "end": "2026-02-02"
+          },
+          {
+            "start": "2026-02-26",
+            "end": "2026-03-02"
+          },
+          {
+            "start": "2026-03-26",
+            "end": null
+          },
+          {
+            "start": "2026-02-26"
+          }
+        ],
+        "today": "2026-04-01"
+      },
+      "expected": {
+        "cycleDay": 7,
+        "cycleLengths": [
+          28,
+          28,
+          28
+        ],
+        "warnings": [
+          "duplicate_starts_ignored"
+        ],
+        "prediction": {
+          "status": "estimate",
+          "earliestStart": "2026-04-23",
+          "latestStart": "2026-04-23",
+          "basis": {
+            "cyclesUsed": 3,
+            "shortestCycle": 28,
+            "longestCycle": 28
+          },
+          "pastEstimate": false
+        },
+        "fertility": {
+          "status": "estimate"
+        }
+      }
+    },
+    {
+      "name": "missing-end-dates",
+      "synthetic": true,
+      "description": "Periods without a logged end still count for cycle length; period length is unknown, not guessed.",
+      "input": {
+        "periods": [
+          {
+            "start": "2026-01-01"
+          },
+          {
+            "start": "2026-01-30",
+            "end": "2026-02-03"
+          },
+          {
+            "start": "2026-02-27"
+          },
+          {
+            "start": "2026-03-28"
+          }
+        ],
+        "today": "2026-03-28"
+      },
+      "expected": {
+        "cycleDay": 1,
+        "inPeriodToday": true,
+        "cycleLengths": [
+          29,
+          28,
+          29
+        ],
+        "periodLengths": [
+          null,
+          5,
+          null
+        ],
+        "prediction": {
+          "status": "estimate",
+          "earliestStart": "2026-04-25",
+          "latestStart": "2026-04-26",
+          "basis": {
+            "cyclesUsed": 3,
+            "shortestCycle": 28,
+            "longestCycle": 29
+          },
+          "pastEstimate": false
+        },
+        "fertility": {
+          "status": "estimate"
+        }
+      }
+    }
+  ]
+}

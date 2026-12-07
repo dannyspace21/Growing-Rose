@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Growing Rose icon: alternate geometric concept (light) -->
+  <rect width="1024" height="1024" rx="224" fill="#F7E7E4"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M512 330 A182 182 0 0 1 694 512" stroke="#C97B84" stroke-width="44"/>
+    <path d="M694 512 A182 182 0 0 1 512 694" stroke="#C97B84" stroke-width="44"/>
+    <path d="M512 694 A182 182 0 0 1 330 512" stroke="#C97B84" stroke-width="44"/>
+    <path d="M330 512 A182 182 0 0 1 512 330" stroke="#C97B84" stroke-width="44" opacity="0.6"/>
+    <path d="M512 430 A82 82 0 0 1 594 512 A82 82 0 0 1 512 594 A82 82 0 0 1 430 512" stroke="#8E4A56" stroke-width="40"/>
+  </g>
+  <circle cx="512" cy="512" r="30" fill="#8E4A56"/>
+  <path d="M512 760 L512 900" stroke="#7A8F7A" stroke-width="22" stroke-linecap="round"/>
+  <path d="M512 840 C460 830 432 800 428 772 C464 776 500 800 512 840 Z" fill="#8FA58F"/>
+</svg>

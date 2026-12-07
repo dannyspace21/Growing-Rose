@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Growing Rose app icon: low-fidelity direction (light variant) -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBF3F1"/>
+      <stop offset="1" stop-color="#F2DDD9"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <!-- stem and leaf -->
+  <path d="M512 640 C512 740 506 820 500 880" stroke="#7A8F7A" stroke-width="24" fill="none" stroke-linecap="round"/>
+  <path d="M506 800 C440 780 400 730 396 690 C450 696 494 730 506 800 Z" fill="#8FA58F"/>
+  <!-- outer petals -->
+  <path d="M300 520 C260 430 320 330 420 340 C470 346 500 380 512 420 C524 380 554 346 604 340 C704 330 764 430 724 520 C700 600 600 650 512 660 C424 650 324 600 300 520 Z" fill="#C97B84"/>
+  <!-- middle petals -->
+  <path d="M360 500 C340 430 380 380 440 390 C474 396 496 418 512 446 C528 418 550 396 584 390 C644 380 684 430 664 500 C648 556 580 590 512 596 C444 590 376 556 360 500 Z" fill="#DB9AA0"/>
+  <!-- inner bloom spiral -->
+  <path d="M430 470 C430 430 470 410 512 420 C566 432 586 484 566 520 C544 560 480 566 456 530 C440 508 448 486 470 480 C490 474 500 496 490 512" stroke="#8E4A56" stroke-width="22" fill="none" stroke-linecap="round"/>
+  <circle cx="512" cy="478" r="26" fill="#8E4A56"/>
+</svg>

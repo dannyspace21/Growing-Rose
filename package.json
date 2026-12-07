@@ -1,0 +1,21 @@
+{
+  "name": "growing-rose",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Growing Rose: private period and cycle tracker (self-hosted backend and web app)",
+  "workspaces": [
+    "packages/*",
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "build": "npm run build -w web && npm run build -w server",
+    "test": "npm test -w packages/cycle-engine && npm test -w server",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "dev:server": "npm run dev -w server",
+    "dev:web": "npm run dev -w web"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
