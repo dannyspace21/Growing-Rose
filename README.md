@@ -49,8 +49,8 @@
 Built for the UGREEN DH2300 (ARM) and any other Docker host. It's three commands:
 
 ```sh
-git clone https://github.com/dannyspace21/Growing-Rose.git
-cd Growing-Rose
+git clone https://github.com/dannyspace21/red-mist.git
+cd red-mist
 sudo docker compose up -d
 ```
 

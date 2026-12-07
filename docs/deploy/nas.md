@@ -9,8 +9,8 @@ You don't need an account, a domain name or any setup file.
 You need the **Docker** app on the NAS (UGOS App Center) and a way to open a terminal on it (turn on SSH in the NAS settings, then connect from your computer).
 
 ```sh
-git clone https://github.com/dannyspace21/Growing-Rose.git
-cd Growing-Rose
+git clone https://github.com/dannyspace21/red-mist.git
+cd red-mist
 sudo docker compose up -d
 ```
 
@@ -88,7 +88,7 @@ This works through a small helper container called `updater`, started by `docker
 **From a terminal:**
 
 ```sh
-cd Growing-Rose
+cd red-mist
 git pull
 sudo docker compose up -d --build
 ```
@@ -103,7 +103,7 @@ Tailscale makes a private network between your phone, laptop and NAS. Nothing is
 2. In the Tailscale admin console:
    - **DNS** page: turn on **MagicDNS** and **HTTPS Certificates**, and note your tailnet name (like `tail1a2b3c.ts.net`).
    - **Settings → Keys**: generate an **auth key** (starts with `tskey-auth-`).
-3. On the NAS, in the Growing-Rose folder:
+3. On the NAS, in the red-mist folder:
 
    ```sh
    sudo docker compose down
@@ -129,3 +129,7 @@ From then on, use `-f docker-compose.tailscale.yml` with every `docker compose` 
 ## Removing everything
 
 `sudo docker compose down` stops it and keeps your data. `sudo docker compose down -v` also **deletes all data, backups and keys**. You can also delete just your logged data from **Settings → Delete my account and data**.
+
+## Installed before the rename?
+
+The project used to be called Growing Rose, and its folder may still be named `Growing-Rose`. Nothing needs to change: updates and your data work as before. Keep using that folder name in the commands above.
